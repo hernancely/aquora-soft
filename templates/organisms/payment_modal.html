@@ -1,0 +1,64 @@
+{% comment %} ORGANISM: payment_modal
+   Purpose: register/edit a payment. Params: pago (Pago|None), error, metodos,
+   facturas_options (list of {id,label}), factura_id (preselected, optional)
+{% endcomment %}
+<div id="modal" class="fixed inset-0 z-50 flex items-center justify-center p-4">
+  <div class="absolute inset-0 bg-slate-900/50" onclick="document.getElementById('modal').outerHTML='<div id=modal></div>'"></div>
+  <div class="relative bg-white rounded-2xl shadow-2xl w-full max-w-md">
+    <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+      <h3 class="font-bold text-slate-800 text-lg">{% if pago %}Editar pago {{ pago.recibo }}{% else %}Registrar pago{% endif %}</h3>
+      <button onclick="document.getElementById('modal').outerHTML='<div id=modal></div>'" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-400">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <form {% if pago %}hx-post="{% url 'payment_update' pago.id %}"{% else %}hx-post="{% url 'payment_create' %}"{% endif %}
+          hx-target="#payments-table" hx-swap="outerHTML" class="p-6 space-y-4">
+      {% csrf_token %}
+      <input type="hidden" name="q" value="{{ q }}"/>
+      <input type="hidden" name="estado" value="{{ estado }}"/>
+      <input type="hidden" name="orden" value="{{ orden }}"/>
+      <input type="hidden" name="pq" value="{{ pq }}"/>
+      <input type="hidden" name="pestado" value="{{ pestado }}"/>
+      <input type="hidden" name="porden" value="{{ porden }}"/>
+      {% if error %}<div class="text-rose-600 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2 text-[13px]">{{ error }}</div>{% endif %}
+      <div>
+        <label class="block text-[13px] font-semibold text-slate-600 mb-1.5">Factura</label>
+        {% if pago %}
+          <input value="{{ pago.factura.numero }} · {{ pago.factura.cliente.nombre }}" disabled class="w-full h-10 px-3 rounded-lg border border-slate-200 bg-slate-100 text-slate-500 text-sm"/>
+        {% else %}
+          <select name="factura_id" required onchange="this.form.valor.value = this.options[this.selectedIndex].dataset.saldo || ''"
+                  class="w-full h-10 px-3 rounded-lg border border-slate-300 text-sm bg-white outline-none focus:border-[#1d4e89]">
+            <option value="">Seleccione una factura…</option>
+            {% for o in facturas_options %}<option value="{{ o.id }}" data-saldo="{{ o.saldo_raw }}" {% if factura_id|stringformat:"s" == o.id|stringformat:"s" %}selected{% endif %}>{{ o.label }}</option>{% endfor %}
+          </select>
+        {% endif %}
+      </div>
+      <div class="grid grid-cols-2 gap-4">
+        <div>
+          <label class="block text-[13px] font-semibold text-slate-600 mb-1.5">Valor</label>
+          <div class="relative"><span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm">$</span>
+            <input name="valor" type="number" min="1" value="{{ pago.valor|default:valor_inicial|default:'' }}" required class="w-full h-10 pl-7 pr-3 rounded-lg border border-slate-300 text-sm num outline-none focus:border-[#1d4e89]"/>
+          </div>
+        </div>
+        <div>
+          <label class="block text-[13px] font-semibold text-slate-600 mb-1.5">Tipo</label>
+          <select name="tipo" class="w-full h-10 px-3 rounded-lg border border-slate-300 text-sm bg-white outline-none focus:border-[#1d4e89]">
+            <option value="TOT" {% if pago.tipo == "TOT" or not pago %}selected{% endif %}>Total</option>
+            <option value="PAR" {% if pago.tipo == "PAR" %}selected{% endif %}>Parcial</option>
+          </select>
+        </div>
+      </div>
+      <div>
+        <label class="block text-[13px] font-semibold text-slate-600 mb-1.5">Método de pago</label>
+        <select name="metodo" class="w-full h-10 px-3 rounded-lg border border-slate-300 text-sm bg-white outline-none focus:border-[#1d4e89]">
+          {% for m in metodos %}<option {% if pago.metodo == m %}selected{% endif %}>{{ m }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="text-[12px] text-slate-400">Si el pago es parcial, el saldo restante quedará como deuda anterior en la siguiente factura del cliente.</div>
+      <div class="flex items-center justify-end gap-3 pt-2">
+        <button type="button" onclick="document.getElementById('modal').outerHTML='<div id=modal></div>'" class="h-10 px-4 rounded-lg border border-slate-300 text-slate-600 font-semibold text-sm hover:bg-slate-50">Cancelar</button>
+        <button type="submit" class="h-10 px-5 rounded-lg bg-[#1d4e89] hover:bg-[#12395c] text-white font-semibold text-sm">Guardar pago</button>
+      </div>
+    </form>
+  </div>
+</div>

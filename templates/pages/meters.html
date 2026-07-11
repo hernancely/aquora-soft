@@ -1,0 +1,14 @@
+{% extends "layouts/module_layout.html" %}
+{% block page_title %}Medidores{% endblock %}
+{% block page_sub %}Contadores y lecturas de consumo{% endblock %}
+
+{% block toolbar %}
+  {% include "molecules/search_box.html" with name="q" value=q placeholder="Buscar por N° de contador, cliente o ubicación…" target="#meters-table" url=list_url include="[name='orden']" %}
+  <button hx-get="{% url 'meter_new' %}" hx-target="#modal" hx-include="[name='q'],[name='orden'],[name='page']" class="h-10 px-4 rounded-lg bg-[#1d4e89] hover:bg-[#12395c] text-white font-semibold text-sm flex items-center gap-2 shadow-sm whitespace-nowrap">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14" stroke-linecap="round"/></svg>Nuevo medidor
+  </button>
+{% endblock %}
+
+{% block table %}
+  {% include "organisms/meters_table.html" %}
+{% endblock %}

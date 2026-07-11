@@ -1,0 +1,79 @@
+{% comment %} ORGANISM: meter_modal
+   Purpose: create/edit meter dialog. Params: meter (Medidor|None), error, estado_options,
+   tipos_sugeridos, clientes_options.
+{% endcomment %}
+<div id="modal" class="fixed inset-0 z-50 flex items-center justify-center p-4">
+  <div class="absolute inset-0 bg-slate-900/50" onclick="document.getElementById('modal').outerHTML='<div id=modal></div>'"></div>
+  <div class="relative bg-white rounded-2xl shadow-2xl w-full max-w-md">
+    <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+      <h3 class="font-bold text-slate-800 text-lg">{% if meter %}Editar medidor{% else %}Nuevo medidor{% endif %}</h3>
+      <button onclick="document.getElementById('modal').outerHTML='<div id=modal></div>'" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-400">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <form {% if meter %}hx-post="{% url 'meter_update' meter.id %}"{% else %}hx-post="{% url 'meter_create' %}"{% endif %}
+          hx-target="#meters-table" hx-swap="outerHTML" class="p-6 space-y-4">
+      {% csrf_token %}
+      <input type="hidden" name="q" value="{{ q }}"/>
+      <input type="hidden" name="orden" value="{{ orden }}"/>
+      <input type="hidden" name="page" value="{{ page }}"/>
+      {% if error %}<div class="text-rose-600 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2 text-[13px]">{{ error }}</div>{% endif %}
+      <div>
+        <label class="block text-[13px] font-semibold text-slate-600 mb-1.5">N° de contador</label>
+        <input name="numero" value="{{ meter.numero|default:'' }}" placeholder="18-026531" required class="w-full h-10 px-3 rounded-lg border border-slate-300 text-sm num outline-none focus:border-[#1d4e89]"/>
+      </div>
+      <div class="grid grid-cols-2 gap-4">
+        <div>
+          <label class="block text-[13px] font-semibold text-slate-600 mb-1.5">Tipo</label>
+          <input name="tipo" value="{{ meter.tipo|default:'Convencional' }}" list="tiposMedidor" class="w-full h-10 px-3 rounded-lg border border-slate-300 text-sm outline-none focus:border-[#1d4e89]"/>
+          <datalist id="tiposMedidor">{% for t in tipos_sugeridos %}<option>{{ t }}</option>{% endfor %}</datalist>
+        </div>
+        <div>
+          <label class="block text-[13px] font-semibold text-slate-600 mb-1.5">Estado</label>
+          <select name="estado" class="w-full h-10 px-3 rounded-lg border border-slate-300 text-sm bg-white outline-none focus:border-[#1d4e89]">
+            {% for value, label in estado_options %}<option value="{{ value }}" {% if meter.estado == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+          </select>
+        </div>
+      </div>
+      <div>
+        <label class="block text-[13px] font-semibold text-slate-600 mb-1.5">Cliente asociado</label>
+        <select name="cliente_id" required class="w-full h-10 px-3 rounded-lg border border-slate-300 text-sm bg-white outline-none focus:border-[#1d4e89]">
+          <option value="">Seleccione un cliente…</option>
+          {% for c in clientes_options %}<option value="{{ c.id }}" {% if meter.cliente_id == c.id %}selected{% endif %}>{{ c.nombre }}</option>{% endfor %}
+        </select>
+      </div>
+      <div>
+        <label class="block text-[13px] font-semibold text-slate-600 mb-1.5">Ubicación</label>
+        <input name="ubicacion" value="{{ meter.ubicacion|default:'' }}" class="w-full h-10 px-3 rounded-lg border border-slate-300 text-sm outline-none focus:border-[#1d4e89]"/>
+      </div>
+      {% if not meter %}
+        <div>
+          <label class="block text-[13px] font-semibold text-slate-600 mb-1.5">Lectura inicial</label>
+          <input name="lectura_inicial" type="number" min="0" value="0" class="w-full h-10 px-3 rounded-lg border border-slate-300 text-sm num outline-none focus:border-[#1d4e89]"/>
+          <p class="text-[12px] text-slate-400 mt-1">Si es un contador nuevo (p. ej. reemplazo de uno dado de baja), ponga la lectura con la que arranca el aparato físico.</p>
+        </div>
+      {% endif %}
+      <div>
+        <label class="block text-[13px] font-semibold text-slate-600 mb-1.5">Reemplaza al medidor con fallas (opcional)</label>
+        <select name="reemplaza_a_id" class="w-full h-10 px-3 rounded-lg border border-slate-300 text-sm bg-white outline-none focus:border-[#1d4e89]">
+          <option value="">Ninguno — no es un cambio de medidor</option>
+          {% for m in medidores_baja_disponibles %}
+            <option value="{{ m.id }}" {% if reemplaza_actual.id == m.id %}selected{% endif %}>{{ m.numero }} · {{ m.cliente.nombre }}</option>
+          {% endfor %}
+        </select>
+        <p class="text-[12px] text-slate-400 mt-1">Solo si esto es un cambio de contador: así la deuda pendiente del medidor viejo (dado de baja) se traslada a este.</p>
+      </div>
+      {% if meter %}
+        <div class="rounded-lg border border-slate-200 px-3.5 py-3 flex items-center justify-between gap-3">
+          <div class="text-[13px] text-slate-500">Lectura actual: <b class="text-slate-700 num">{{ meter.lectura_anterior }} → {{ meter.lectura_actual }}</b></div>
+          <button type="button" hx-get="{% url 'meter_correct_reading' meter.id %}" hx-target="#modal" hx-include="[name='q'],[name='orden'],[name='page']"
+            class="h-8 px-3 rounded-md border border-amber-300 text-amber-700 hover:bg-amber-50 text-[12px] font-semibold whitespace-nowrap">Corregir lectura</button>
+        </div>
+      {% endif %}
+      <div class="flex items-center justify-end gap-3 pt-2">
+        <button type="button" onclick="document.getElementById('modal').outerHTML='<div id=modal></div>'" class="h-10 px-4 rounded-lg border border-slate-300 text-slate-600 font-semibold text-sm hover:bg-slate-50">Cancelar</button>
+        <button type="submit" class="h-10 px-5 rounded-lg bg-[#1d4e89] hover:bg-[#12395c] text-white font-semibold text-sm">Guardar</button>
+      </div>
+    </form>
+  </div>
+</div>

@@ -1,0 +1,61 @@
+{% load billing_extras %}{% comment %} ORGANISM: payments_table
+   Params: pagos (queryset of Pago), page_obj, paginator, aplicados (int)
+{% endcomment %}
+<div id="payments-table" class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+  <input type="hidden" name="orden" value="{{ orden }}"/>
+  <div class="overflow-x-auto">
+    <table class="w-full text-sm">
+      <thead>
+        <tr class="text-left bg-slate-50/60">
+          {% include "molecules/sortable_th.html" with label="Recibo" field="recibo" orden=orden url=list_url target="#payments-table" include="[name='q'],[name='estado']" %}
+          {% include "molecules/sortable_th.html" with label="Factura" field="factura__numero" orden=orden url=list_url target="#payments-table" include="[name='q'],[name='estado']" %}
+          {% include "molecules/sortable_th.html" with label="Cliente" field="factura__cliente__nombre" orden=orden url=list_url target="#payments-table" include="[name='q'],[name='estado']" %}
+          {% include "molecules/sortable_th.html" with label="Fecha" field="fecha" orden=orden url=list_url target="#payments-table" include="[name='q'],[name='estado']" %}
+          {% include "molecules/sortable_th.html" with label="Método" field="metodo" orden=orden url=list_url target="#payments-table" include="[name='q'],[name='estado']" %}
+          {% include "molecules/sortable_th.html" with label="Tipo" field="tipo" orden=orden url=list_url target="#payments-table" include="[name='q'],[name='estado']" %}
+          {% include "molecules/sortable_th.html" with label="Valor" field="valor" orden=orden url=list_url target="#payments-table" include="[name='q'],[name='estado']" align="right" %}
+          {% include "molecules/sortable_th.html" with label="Estado" field="estado" orden=orden url=list_url target="#payments-table" include="[name='q'],[name='estado']" %}
+          <th class="px-5 py-3 font-semibold text-right text-[12px] text-slate-400 uppercase tracking-wide">Acciones</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-slate-100">
+        {% for p in pagos %}
+          <tr class="hover:bg-slate-50/60">
+            <td class="px-5 py-3 font-semibold text-slate-700 num">{{ p.recibo }}</td>
+            <td class="px-5 py-3 text-slate-500 num">{{ p.factura.numero }}</td>
+            <td class="px-5 py-3 text-slate-600">{{ p.factura.cliente.nombre }}</td>
+            <td class="px-5 py-3 text-slate-500 num">{{ p.fecha|date:"d/m/Y" }}</td>
+            <td class="px-5 py-3 text-slate-500">{{ p.metodo }}</td>
+            <td class="px-5 py-3 text-slate-500">{{ p.get_tipo_display }}</td>
+            <td class="px-5 py-3 text-right font-semibold text-slate-700 num">{{ p.valor|cop }}</td>
+            <td class="px-5 py-3">{% include "atoms/status_badge.html" with label=p.get_estado_display tone=p.estado_tone %}</td>
+            <td class="px-5 py-3">
+              <div class="flex items-center justify-end gap-1">
+                <button hx-get="{% url 'payment_edit' p.id %}" hx-target="#modal" hx-include="[name='q'],[name='estado'],[name='orden'],[name='pq'],[name='pestado'],[name='porden']" title="Editar" {% if p.estado == 'ANU' %}disabled{% endif %}
+                  class="p-1.5 rounded-md text-slate-400 hover:text-amber-600 hover:bg-amber-50 disabled:opacity-30 disabled:pointer-events-none">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+                </button>
+                <button hx-get="{% url 'payment_cancel' p.id %}" hx-target="#modal" hx-include="[name='q'],[name='estado'],[name='orden'],[name='pq'],[name='pestado'],[name='porden']" title="Anular" {% if p.estado == 'ANU' %}disabled{% endif %}
+                  class="p-1.5 rounded-md text-slate-400 hover:text-rose-600 hover:bg-rose-50 disabled:opacity-30 disabled:pointer-events-none">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="m5 5 14 14" stroke-linecap="round"/></svg>
+                </button>
+              </div>
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="9" class="px-5 py-10 text-center text-slate-400 text-sm">Aún no hay pagos registrados.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="px-5 py-3 border-t border-slate-100 flex items-center justify-between gap-3 flex-wrap text-[12px] text-slate-400">
+    <span>{{ page_obj.start_index }}–{{ page_obj.end_index }} de {{ paginator.count }} pagos · Recaudado (aplicados): <b class="text-slate-600 num">{{ aplicados|cop }}</b></span>
+    <div class="flex items-center gap-1">
+      <button {% if page_obj.has_previous %}hx-get="{% url 'payment_list' %}?page={{ page_obj.previous_page_number }}" hx-target="#payments-table" hx-swap="outerHTML" hx-include="[name='q'],[name='estado'],[name='orden']"{% else %}disabled{% endif %}
+        class="h-8 px-3 rounded-md border text-[12px] font-semibold {% if page_obj.has_previous %}border-slate-300 text-slate-600 hover:border-[#1d4e89] hover:text-[#1d4e89]{% else %}border-slate-200 text-slate-300 cursor-not-allowed{% endif %}">Anterior</button>
+      <span class="text-slate-500 px-2 num">{{ page_obj.number }} / {{ paginator.num_pages }}</span>
+      <button {% if page_obj.has_next %}hx-get="{% url 'payment_list' %}?page={{ page_obj.next_page_number }}" hx-target="#payments-table" hx-swap="outerHTML" hx-include="[name='q'],[name='estado'],[name='orden']"{% else %}disabled{% endif %}
+        class="h-8 px-3 rounded-md border text-[12px] font-semibold {% if page_obj.has_next %}border-slate-300 text-slate-600 hover:border-[#1d4e89] hover:text-[#1d4e89]{% else %}border-slate-200 text-slate-300 cursor-not-allowed{% endif %}">Siguiente</button>
+    </div>
+  </div>
+</div>

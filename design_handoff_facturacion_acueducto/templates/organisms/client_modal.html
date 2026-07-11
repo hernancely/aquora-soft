@@ -1,0 +1,52 @@
+{# ORGANISM: client_modal
+   Purpose: create/edit client dialog. Rendered into #modal by HTMX.
+   On submit posts to create/update; the view returns the refreshed #clients-table
+   (HX-Retarget) and an empty #modal to close it, or re-renders this modal with errors.
+   Params:
+     client (Cliente | None)  -> None for create
+     form   (Django Form)     -> optional, for field values/errors
+     doc_type_options, zone_options, stratum_options -> lists of (value,label) or strings
+   Usage:  {% include "organisms/client_modal.html" %}
+#}
+<div id="modal" class="fixed inset-0 z-50 flex items-center justify-center p-4">
+  <div class="absolute inset-0 bg-slate-900/50" onclick="document.getElementById('modal').innerHTML=''"></div>
+  <div class="relative bg-white rounded-2xl shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto">
+    <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between sticky top-0 bg-white">
+      <h3 class="font-bold text-slate-800 text-lg">{% if client %}Edit client{% else %}New client{% endif %}</h3>
+      <button onclick="document.getElementById('modal').innerHTML=''" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-400">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+
+    <form {% if client %}hx-post="{% url 'client_update' client.id %}"{% else %}hx-post="{% url 'client_create' %}"{% endif %}
+          hx-target="#clients-table" hx-swap="outerHTML" class="p-6 space-y-4">
+      {% csrf_token %}
+      {% include "molecules/form_field.html" with label="Name / Business name" name="nombre" value=client.nombre required=True %}
+      <div class="grid grid-cols-2 gap-4">
+        {% include "molecules/form_field.html" with label="Doc type" name="tipo_doc" control="select" options=doc_type_options selected=client.tipo_doc %}
+        {% include "molecules/form_field.html" with label="ID / Tax ID" name="documento" value=client.documento required=True numeric=True %}
+      </div>
+      {% include "molecules/form_field.html" with label="Address" name="direccion" value=client.direccion %}
+      <div class="grid grid-cols-3 gap-4">
+        {% include "molecules/form_field.html" with label="Phone" name="telefono" value=client.telefono numeric=True %}
+        {% include "molecules/form_field.html" with label="Zone" name="zona" control="select" options=zone_options selected=client.zona %}
+        {% include "molecules/form_field.html" with label="Stratum" name="estrato" control="select" options=stratum_options selected=client.estrato %}
+      </div>
+
+      <div class="rounded-lg bg-teal-50 border border-teal-200 p-3.5">
+        <label class="flex items-start gap-3 cursor-pointer">
+          <input name="subsidio" type="checkbox" {% if client.subsidio %}checked{% endif %} class="mt-0.5 h-4 w-4 rounded border-slate-300"/>
+          <span>
+            <span class="block text-[13px] font-semibold text-teal-800">Apply subsidy (−70% off subtotal)</span>
+            <span class="block text-[12px] text-teal-600 mt-0.5">Auto-enabled for Rural zone or stratum 1–2. Can be overridden here.</span>
+          </span>
+        </label>
+      </div>
+
+      <div class="flex items-center justify-end gap-3 pt-2">
+        <button type="button" onclick="document.getElementById('modal').innerHTML=''" class="h-10 px-4 rounded-lg border border-slate-300 text-slate-600 font-semibold text-sm hover:bg-slate-50">Cancel</button>
+        <button type="submit" class="h-10 px-5 rounded-lg bg-[#1d4e89] hover:bg-[#12395c] text-white font-semibold text-sm">Save</button>
+      </div>
+    </form>
+  </div>
+</div>

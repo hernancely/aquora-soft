@@ -1,0 +1,20 @@
+{% extends "layouts/module_layout.html" %}
+{% block page_title %}Clientes{% endblock %}
+{% block page_sub %}Gestión de suscriptores del acueducto{% endblock %}
+
+{% block toolbar %}
+  {% include "molecules/search_box.html" with name="q" value=q placeholder="Buscar por nombre, cédula/NIT o dirección…" target="#clients-table" url=list_url include="[name='estado'],[name='orden']" %}
+  <select name="estado" hx-get="{{ list_url }}" hx-target="#clients-table" hx-swap="outerHTML" hx-include="[name='q'],[name='orden']"
+    class="h-10 px-3 rounded-lg border border-slate-300 text-sm bg-white outline-none focus:border-[#1d4e89]">
+    {% for value, label in estado_options %}
+      <option value="{{ value }}" {% if value == estado %}selected{% endif %}>{{ label }}</option>
+    {% endfor %}
+  </select>
+  <button hx-get="{% url 'client_new' %}" hx-target="#modal" hx-include="[name='q'],[name='estado'],[name='orden'],[name='page']" class="h-10 px-4 rounded-lg bg-[#1d4e89] hover:bg-[#12395c] text-white font-semibold text-sm flex items-center gap-2 shadow-sm whitespace-nowrap">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14" stroke-linecap="round"/></svg>Nuevo cliente
+  </button>
+{% endblock %}
+
+{% block table %}
+  {% include "organisms/clients_table.html" %}
+{% endblock %}

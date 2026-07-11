@@ -1,0 +1,24 @@
+{% extends "layouts/base.html" %}
+{% block page_title %}Periodos{% endblock %}
+{% block page_sub %}Ciclos de facturación{% endblock %}
+{% block content %}
+<div class="space-y-4">
+  <div class="flex items-center justify-between gap-3">
+    <div class="text-[13px] text-slate-500">
+      {% if hay_abierto %}Hay un periodo abierto. Ciérrelo para poder abrir uno nuevo.{% else %}No hay ningún periodo abierto actualmente.{% endif %}
+    </div>
+    <button hx-get="{% url 'period_new' %}" hx-target="#modal" hx-include="[name='orden']" {% if hay_abierto %}disabled{% endif %}
+      class="h-10 px-4 rounded-lg text-white font-semibold text-sm flex items-center gap-2 shadow-sm whitespace-nowrap
+      {% if hay_abierto %}bg-slate-300 cursor-not-allowed{% else %}bg-[#1d4e89] hover:bg-[#12395c]{% endif %}">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14" stroke-linecap="round"/></svg>Abrir nuevo periodo
+    </button>
+  </div>
+  {% if hay_abierto %}
+    <div class="flex items-center gap-2 text-[13px] text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-4 py-2.5">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v4m0 4h.01" stroke-linecap="round"/><circle cx="12" cy="12" r="9"/></svg>
+      Hay un periodo abierto. Debe cerrarlo (se generarán las facturas de los clientes activos) antes de abrir uno nuevo.
+    </div>
+  {% endif %}
+  {% include "organisms/periods_table.html" %}
+</div>
+{% endblock %}

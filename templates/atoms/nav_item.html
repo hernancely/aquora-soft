@@ -1,0 +1,8 @@
+{% comment %} ATOM: nav_item
+   Purpose: one sidebar link with active state.
+   Params: key (str), label (str), url (str), active (str current section key)
+   Usage: {% include "atoms/nav_item.html" with key="clients" label="Clients" url="/clients" active=active %}
+{% endcomment %}
+<a href="{{ url }}" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-colors
+  {% if key == active %} font-semibold bg-white/15 text-white
+  {% else %} font-medium text-slate-300 hover:bg-white/5 hover:text-white{% endif %}">{{ label }}</a>

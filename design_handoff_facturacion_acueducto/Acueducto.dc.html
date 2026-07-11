@@ -1,0 +1,1139 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  html,body{margin:0;padding:0;font-family:'Public Sans',system-ui,-apple-system,sans-serif;background:#eef2f6;color:#0f172a;-webkit-font-smoothing:antialiased;}
+  *{box-sizing:border-box;}
+  a{color:#1d4e89;text-decoration:none;}
+  a:hover{color:#12395c;}
+  ::-webkit-scrollbar{width:10px;height:10px;}
+  ::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:6px;border:2px solid transparent;background-clip:content-box;}
+  .num{font-variant-numeric:tabular-nums;}
+</style>
+</helmet>
+
+<div class="min-h-screen w-full">
+
+  <!-- ============ LOGIN ============ -->
+  <sc-if value="{{ notAuthed }}" hint-placeholder-val="{{ true }}">
+  <div class="min-h-screen w-full flex" style="background:linear-gradient(120deg,#0f2a47 0%,#12395c 55%,#1d4e89 100%)">
+    <div class="hidden lg:flex flex-col justify-between w-1/2 p-14 text-white">
+      <div class="flex items-center gap-3">
+        <div class="h-11 w-11 rounded-lg bg-white/15 backdrop-blur flex items-center justify-center ring-1 ring-white/25">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8"><path d="M12 3s6 6.5 6 11a6 6 0 1 1-12 0c0-4.5 6-11 6-11Z" stroke-linejoin="round"/></svg>
+        </div>
+        <div>
+          <div class="text-lg font-bold tracking-tight leading-none">Aguas del Valle</div>
+          <div class="text-[12px] text-white/60 mt-0.5">Sistema de Facturación</div>
+        </div>
+      </div>
+      <div>
+        <h1 class="text-4xl font-extrabold leading-[1.1] max-w-md">Gestión integral del servicio de acueducto</h1>
+        <p class="mt-4 text-white/70 max-w-md text-[15px] leading-relaxed">Clientes, medidores, lecturas, periodos, tarifa escalonada y recaudo en una sola plataforma.</p>
+      </div>
+      <div class="flex gap-8 text-white/70 text-sm">
+        <div><div class="text-2xl font-bold text-white num">12.480</div>suscriptores</div>
+        <div><div class="text-2xl font-bold text-white num">98,2%</div>cobertura</div>
+        <div><div class="text-2xl font-bold text-white num">3</div>tramos de tarifa</div>
+      </div>
+    </div>
+
+    <div class="flex-1 flex items-center justify-center p-6">
+      <div class="w-full max-w-[400px] bg-white rounded-2xl shadow-2xl p-8">
+        <div class="lg:hidden flex items-center gap-2 mb-6">
+          <div class="h-9 w-9 rounded-lg bg-[#12395c] flex items-center justify-center">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8"><path d="M12 3s6 6.5 6 11a6 6 0 1 1-12 0c0-4.5 6-11 6-11Z" stroke-linejoin="round"/></svg>
+          </div>
+          <span class="font-bold text-[#12395c]">Aguas del Valle</span>
+        </div>
+
+        <sc-if value="{{ notReset }}" hint-placeholder-val="{{ true }}">
+          <h2 class="text-xl font-bold text-slate-800">Iniciar sesión</h2>
+          <p class="text-sm text-slate-500 mt-1">Ingrese sus credenciales para continuar.</p>
+          <form ref="{{ loginRef }}" onSubmit="{{ doLogin }}" class="mt-6 space-y-4">
+            <div>
+              <label class="block text-[13px] font-semibold text-slate-600 mb-1.5">Usuario</label>
+              <input name="usuario" defaultValue="admin" placeholder="usuario@aguasdelvalle.co" class="w-full h-11 px-3 rounded-lg border border-slate-300 text-sm focus:border-[#1d4e89] focus:ring-2 focus:ring-[#1d4e89]/20 outline-none"/>
+            </div>
+            <div>
+              <label class="block text-[13px] font-semibold text-slate-600 mb-1.5">Contraseña</label>
+              <input name="clave" type="password" defaultValue="123456" placeholder="••••••••" class="w-full h-11 px-3 rounded-lg border border-slate-300 text-sm focus:border-[#1d4e89] focus:ring-2 focus:ring-[#1d4e89]/20 outline-none"/>
+            </div>
+            <sc-if value="{{ loginErr }}" hint-placeholder-val="">
+              <div class="text-[13px] text-rose-600 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2">{{ loginErr }}</div>
+            </sc-if>
+            <div class="flex items-center justify-between text-sm">
+              <label class="flex items-center gap-2 text-slate-600 select-none"><input type="checkbox" class="rounded border-slate-300"/> Recordarme</label>
+              <a href="#" onClick="{{ goReset }}" class="font-semibold">¿Olvidó su contraseña?</a>
+            </div>
+            <button type="submit" class="w-full h-11 rounded-lg bg-[#1d4e89] hover:bg-[#12395c] text-white font-semibold text-sm transition-colors shadow-sm">Ingresar</button>
+          </form>
+          <div class="mt-5 text-[12px] text-slate-400 text-center border-t border-slate-100 pt-4">Demo · use <b class="text-slate-500">cualquier</b> usuario y contraseña</div>
+        </sc-if>
+
+        <sc-if value="{{ showReset }}" hint-placeholder-val="">
+          <h2 class="text-xl font-bold text-slate-800">Recuperar contraseña</h2>
+          <p class="text-sm text-slate-500 mt-1">Le enviaremos un enlace de restablecimiento a su correo.</p>
+          <form onSubmit="{{ doReset }}" class="mt-6 space-y-4">
+            <div>
+              <label class="block text-[13px] font-semibold text-slate-600 mb-1.5">Correo electrónico</label>
+              <input name="email" placeholder="usuario@aguasdelvalle.co" class="w-full h-11 px-3 rounded-lg border border-slate-300 text-sm focus:border-[#1d4e89] focus:ring-2 focus:ring-[#1d4e89]/20 outline-none"/>
+            </div>
+            <button type="submit" class="w-full h-11 rounded-lg bg-[#1d4e89] hover:bg-[#12395c] text-white font-semibold text-sm transition-colors">Enviar enlace</button>
+            <button type="button" onClick="{{ goLogin }}" class="w-full h-11 rounded-lg border border-slate-300 text-slate-600 font-semibold text-sm hover:bg-slate-50">Volver a iniciar sesión</button>
+          </form>
+        </sc-if>
+      </div>
+    </div>
+  </div>
+  </sc-if>
+
+  <!-- ============ APP SHELL ============ -->
+  <sc-if value="{{ authed }}" hint-placeholder-val="">
+  <div class="flex min-h-screen">
+
+    <!-- Sidebar -->
+    <aside class="fixed z-40 inset-y-0 left-0 w-64 flex flex-col text-slate-200 transition-transform duration-200 md:translate-x-0 {{ sidebarShift }}" style="background-color:{{ sidebarBg }}">
+      <div class="h-16 flex items-center gap-3 px-5 border-b border-white/10">
+        <div class="h-9 w-9 rounded-lg bg-white/15 flex items-center justify-center ring-1 ring-white/20 shrink-0">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8"><path d="M12 3s6 6.5 6 11a6 6 0 1 1-12 0c0-4.5 6-11 6-11Z" stroke-linejoin="round"/></svg>
+        </div>
+        <div class="leading-tight">
+          <div class="font-bold text-white text-[15px]">Aguas del Valle</div>
+          <div class="text-[11px] text-white/50">Panel administrativo</div>
+        </div>
+      </div>
+
+      <nav class="flex-1 overflow-y-auto p-3 space-y-1">
+        <div class="px-3 pt-2 pb-1 text-[10px] font-bold uppercase tracking-wider text-white/40">Principal</div>
+        <button onClick="{{ goDash }}" class="{{ navCls.dash }}">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+          Dashboard
+        </button>
+
+        <sc-if value="{{ isAdmin }}" hint-placeholder-val="{{ true }}">
+        <div class="px-3 pt-4 pb-1 text-[10px] font-bold uppercase tracking-wider text-white/40">Operación</div>
+        <button onClick="{{ goClientes }}" class="{{ navCls.clientes }}">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17 20v-1a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v1"/><circle cx="10" cy="8" r="3.2"/><path d="M21 20v-1a4 4 0 0 0-3-3.8"/></svg>
+          Clientes
+        </button>
+        <button onClick="{{ goMedidores }}" class="{{ navCls.medidores }}">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8.5"/><path d="M12 12l4-2.5" stroke-linecap="round"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/></svg>
+          Medidores
+        </button>
+        <button onClick="{{ goPeriodos }}" class="{{ navCls.periodos }}">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 9h18M8 3v4M16 3v4" stroke-linecap="round"/></svg>
+          Periodos
+        </button>
+        </sc-if>
+
+        <div class="px-3 pt-4 pb-1 text-[10px] font-bold uppercase tracking-wider text-white/40">Facturación</div>
+        <button onClick="{{ goFacturacion }}" class="{{ navCls.facturacion }}">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 3h9l4 4v14l-2.5-1.5L14 21l-2.5-1.5L9 21l-2.5-1.5L4 21V5a2 2 0 0 1 2-2Z"/><path d="M8 8h6M8 12h8M8 16h5" stroke-linecap="round"/></svg>
+          Facturas
+        </button>
+        <button onClick="{{ goPagos }}" class="{{ navCls.pagos }}">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2.5" y="5" width="19" height="14" rx="2"/><path d="M2.5 10h19" stroke-linecap="round"/><path d="M6 15h4" stroke-linecap="round"/></svg>
+          Pagos
+        </button>
+
+        <sc-if value="{{ isAdmin }}" hint-placeholder-val="{{ true }}">
+        <div class="px-3 pt-4 pb-1 text-[10px] font-bold uppercase tracking-wider text-white/40">Sistema</div>
+        <button onClick="{{ goAdmin }}" class="{{ navCls.admin }}">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 13a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-2.7 1.1V21a2 2 0 1 1-4 0v-.2A1.6 1.6 0 0 0 7 19.4l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.6 1.6 0 0 0 3 13H2.8a2 2 0 1 1 0-4H3a1.6 1.6 0 0 0 1.1-2.7L4 6.2a2 2 0 1 1 2.8-2.8l.1.1A1.6 1.6 0 0 0 9 3.6V3.4a2 2 0 1 1 4 0v.2A1.6 1.6 0 0 0 17 4.6l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1A1.6 1.6 0 0 0 21 9h.2a2 2 0 1 1 0 4H21Z"/></svg>
+          Administración
+        </button>
+        </sc-if>
+      </nav>
+
+      <div class="p-3 border-t border-white/10">
+        <div class="flex items-center gap-3 px-2 py-2">
+          <div class="h-9 w-9 rounded-full bg-white/15 flex items-center justify-center text-white font-bold text-sm shrink-0">{{ userInitials }}</div>
+          <div class="min-w-0 flex-1">
+            <div class="text-[13px] font-semibold text-white truncate">{{ userName }}</div>
+            <div class="text-[11px] text-white/50 truncate">{{ roleLabel }}</div>
+          </div>
+          <button onClick="{{ doLogout }}" title="Cerrar sesión" class="text-white/50 hover:text-white p-1.5 rounded-md hover:bg-white/10">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3" stroke-linecap="round"/><path d="M10 16l4-4-4-4M14 12H3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <sc-if value="{{ sidebarOpen }}" hint-placeholder-val="">
+      <div onClick="{{ closeSidebar }}" class="fixed inset-0 bg-black/40 z-30 md:hidden"></div>
+    </sc-if>
+
+    <!-- Main -->
+    <div class="flex-1 md:ml-64 flex flex-col min-w-0">
+      <header class="h-16 bg-white border-b border-slate-200 flex items-center gap-3 px-4 md:px-6 sticky top-0 z-20">
+        <button onClick="{{ toggleSidebar }}" class="md:hidden p-2 -ml-1 rounded-lg hover:bg-slate-100 text-slate-600">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6h16M4 12h16M4 18h16" stroke-linecap="round"/></svg>
+        </button>
+        <div class="min-w-0">
+          <h1 class="text-[17px] font-bold text-slate-800 leading-tight truncate">{{ pageTitle }}</h1>
+          <div class="text-[12px] text-slate-400 hidden sm:block">{{ pageSub }}</div>
+        </div>
+        <div class="ml-auto flex items-center gap-2 md:gap-3">
+          <div class="hidden md:flex items-center gap-1 bg-slate-100 rounded-lg p-1">
+            <span class="text-[11px] font-semibold text-slate-400 px-2">Vista de rol</span>
+            <button onClick="{{ setAdmin }}" class="{{ roleBtn.admin }}">Administrador</button>
+            <button onClick="{{ setFacturador }}" class="{{ roleBtn.fact }}">Facturador</button>
+          </div>
+          <div class="h-9 px-2.5 flex items-center gap-2.5 rounded-full bg-slate-50 border border-slate-200">
+            <div class="h-7 w-7 rounded-full bg-[#1d4e89] text-white flex items-center justify-center font-bold text-[12px]">{{ userInitials }}</div>
+            <div class="hidden sm:block leading-tight pr-1"><div class="text-[12px] font-semibold text-slate-700">{{ userName }}</div><div class="text-[10px] text-slate-400">{{ roleLabel }}</div></div>
+          </div>
+        </div>
+      </header>
+
+      <main class="flex-1 p-4 md:p-6 max-w-[1400px] w-full">
+
+        <!-- ===== DASHBOARD ===== -->
+        <sc-if value="{{ vDash }}" hint-placeholder-val="{{ true }}">
+        <div class="space-y-6">
+          <div class="grid grid-cols-2 xl:grid-cols-3 gap-4">
+            <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5">
+              <div class="flex items-center justify-between"><span class="text-[13px] font-semibold text-slate-500">Clientes activos</span><span class="h-8 w-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 20v-1a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v1"/><circle cx="10" cy="8" r="3.2"/></svg></span></div>
+              <div class="mt-3 text-3xl font-extrabold text-slate-800 num">{{ kpi.clientes }}</div>
+              <div class="mt-1 text-[12px] text-slate-400 font-medium">de {{ kpi.clientesTotal }} registrados</div>
+            </div>
+            <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5">
+              <div class="flex items-center justify-between"><span class="text-[13px] font-semibold text-slate-500">Clientes con subsidio</span><span class="h-8 w-8 rounded-lg bg-teal-50 text-teal-600 flex items-center justify-center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.5-7 10-7 10Z" stroke-linejoin="round"/></svg></span></div>
+              <div class="mt-3 text-3xl font-extrabold text-slate-800 num">{{ kpi.subsidio }}</div>
+              <div class="mt-1 text-[12px] text-teal-600 font-medium">{{ kpi.subsidioPct }} del total · −70%</div>
+            </div>
+            <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5">
+              <div class="flex items-center justify-between"><span class="text-[13px] font-semibold text-slate-500">Facturación del periodo</span><span class="h-8 w-8 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h9l4 4v14l-2.5-1.5L14 21l-2.5-1.5L9 21l-2.5-1.5L4 21V5a2 2 0 0 1 2-2Z"/></svg></span></div>
+              <div class="mt-3 text-2xl md:text-3xl font-extrabold text-slate-800 num">{{ kpi.factPeriodo }}</div>
+              <div class="mt-1 text-[12px] text-slate-400 font-medium truncate">{{ currentPeriodo }}</div>
+            </div>
+            <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5">
+              <div class="flex items-center justify-between"><span class="text-[13px] font-semibold text-slate-500">Pagos recibidos</span><span class="h-8 w-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
+              <div class="mt-3 text-2xl md:text-3xl font-extrabold text-slate-800 num">{{ kpi.pagos }}</div>
+              <div class="mt-1 text-[12px] text-emerald-600 font-medium">{{ kpi.tasaRecaudo }} recaudo</div>
+            </div>
+            <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5">
+              <div class="flex items-center justify-between"><span class="text-[13px] font-semibold text-slate-500">Cartera vencida ($)</span><span class="h-8 w-8 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v4m0 4h.01M10.3 3.9 2 18a2 2 0 0 0 1.7 3h16.6a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
+              <div class="mt-3 text-2xl md:text-3xl font-extrabold text-rose-600 num">{{ kpi.cartera }}</div>
+              <div class="mt-1 text-[12px] text-slate-400 font-medium">saldo por cobrar</div>
+            </div>
+            <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5">
+              <div class="flex items-center justify-between"><span class="text-[13px] font-semibold text-slate-500">Cartera vencida (N° facturas)</span><span class="h-8 w-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h9l4 4v14H6Z"/><path d="M9 13h6M9 17h4" stroke-linecap="round"/></svg></span></div>
+              <div class="mt-3 text-3xl font-extrabold text-amber-600 num">{{ kpi.facturasVencidas }}</div>
+              <div class="mt-1 text-[12px] text-slate-400 font-medium">{{ kpi.clientesMora }} clientes en mora</div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div class="lg:col-span-2 bg-white rounded-xl border border-slate-200 shadow-sm p-5">
+              <div class="flex items-center justify-between mb-5"><h3 class="font-bold text-slate-800">Facturación últimos 6 meses</h3><span class="text-[12px] text-slate-400">en millones COP</span></div>
+              <div class="flex items-end gap-3 h-52 px-1">
+                <sc-for list="{{ bars }}" as="b" hint-placeholder-count="6">
+                  <div class="flex-1 flex flex-col items-center gap-2 h-full justify-end">
+                    <div class="w-full rounded-t-md transition-all" style="height:{{ b.h }};background:{{ b.color }}" title="{{ b.val }}"></div>
+                    <span class="text-[11px] text-slate-400 font-medium">{{ b.label }}</span>
+                  </div>
+                </sc-for>
+              </div>
+            </div>
+            <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+              <div class="px-5 py-4 border-b border-slate-100"><h3 class="font-bold text-slate-800">Alertas de cartera</h3><p class="text-[12px] text-slate-400 mt-0.5">Clientes con facturas vencidas</p></div>
+              <div class="divide-y divide-slate-100 max-h-64 overflow-y-auto">
+                <sc-for list="{{ carteraAlertas }}" as="c" hint-placeholder-count="4">
+                  <div class="px-5 py-3 flex items-center gap-3">
+                    <div class="h-8 w-8 rounded-full bg-rose-50 text-rose-600 flex items-center justify-center font-bold text-[12px] shrink-0">{{ c.initials }}</div>
+                    <div class="min-w-0 flex-1"><div class="text-[13px] font-semibold text-slate-700 truncate">{{ c.nombre }}</div><div class="text-[12px] text-slate-400 num">{{ c.saldo }}</div></div>
+                    <span class="shrink-0 inline-flex items-center gap-1 text-[12px] font-bold text-rose-600 bg-rose-50 px-2 py-1 rounded-md num">{{ c.vencidas }} venc.</span>
+                  </div>
+                </sc-for>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between"><h3 class="font-bold text-slate-800">Pagos recientes</h3><a href="#" onClick="{{ goPagos }}" class="text-[13px] font-semibold">Ver todos →</a></div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-sm">
+                <thead><tr class="text-left text-[12px] text-slate-400 uppercase tracking-wide bg-slate-50/60"><th class="px-5 py-2.5 font-semibold">Recibo</th><th class="px-5 py-2.5 font-semibold">Cliente</th><th class="px-5 py-2.5 font-semibold">Fecha</th><th class="px-5 py-2.5 font-semibold">Tipo</th><th class="px-5 py-2.5 font-semibold text-right">Valor</th><th class="px-5 py-2.5 font-semibold">Estado</th></tr></thead>
+                <tbody class="divide-y divide-slate-100">
+                  <sc-for list="{{ pagosRecientes }}" as="p" hint-placeholder-count="5">
+                    <tr class="hover:bg-slate-50/60"><td class="px-5 py-3 font-semibold text-slate-700">{{ p.id }}</td><td class="px-5 py-3 text-slate-600">{{ p.cliente }}</td><td class="px-5 py-3 text-slate-500 num">{{ p.fecha }}</td><td class="px-5 py-3 text-slate-500">{{ p.tipo }}</td><td class="px-5 py-3 text-right font-semibold text-slate-700 num">{{ p.valor }}</td><td class="px-5 py-3"><span class="{{ p.badge }}">{{ p.estado }}</span></td></tr>
+                  </sc-for>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+        </sc-if>
+
+        <!-- ===== CLIENTES ===== -->
+        <sc-if value="{{ vClientes }}" hint-placeholder-val="">
+        <div class="space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center gap-3">
+            <div class="relative flex-1 max-w-md">
+              <svg class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3" stroke-linecap="round"/></svg>
+              <input value="{{ qCliente }}" onInput="{{ onQCliente }}" placeholder="Buscar por nombre, cédula/NIT o dirección…" class="w-full h-10 pl-9 pr-3 rounded-lg border border-slate-300 text-sm focus:border-[#1d4e89] focus:ring-2 focus:ring-[#1d4e89]/20 outline-none bg-white"/>
+            </div>
+            <select value="{{ fEstadoCliente }}" onChange="{{ onFEstadoCliente }}" class="h-10 px-3 rounded-lg border border-slate-300 text-sm bg-white outline-none focus:border-[#1d4e89]">
+              <option value="todos">Todos los estados</option><option value="Activo">Activos</option><option value="Inactivo">Inactivos</option>
+            </select>
+            <button onClick="{{ newCliente }}" class="h-10 px-4 rounded-lg bg-[#1d4e89] hover:bg-[#12395c] text-white font-semibold text-sm flex items-center gap-2 shadow-sm whitespace-nowrap"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14" stroke-linecap="round"/></svg>Nuevo cliente</button>
+          </div>
+
+          <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-sm">
+                <thead><tr class="text-left text-[12px] text-slate-400 uppercase tracking-wide bg-slate-50/60"><th class="px-5 py-3 font-semibold">Cliente</th><th class="px-5 py-3 font-semibold">Cédula / NIT</th><th class="px-5 py-3 font-semibold">Dirección</th><th class="px-5 py-3 font-semibold">Zona · Estrato</th><th class="px-5 py-3 font-semibold">Subsidio</th><th class="px-5 py-3 font-semibold">Estado</th><th class="px-5 py-3 font-semibold text-right">Acciones</th></tr></thead>
+                <tbody class="divide-y divide-slate-100">
+                  <sc-for list="{{ clientesRows }}" as="c" hint-placeholder-count="6">
+                    <tr class="hover:bg-slate-50/60">
+                      <td class="px-5 py-3"><div class="flex items-center gap-2"><span class="font-semibold text-slate-700">{{ c.nombre }}</span><sc-if value="{{ c.tieneMora }}" hint-placeholder-val=""><span class="inline-flex items-center text-[11px] font-bold text-rose-600 bg-rose-50 px-1.5 py-0.5 rounded num">{{ c.vencidas }} venc.</span></sc-if></div><div class="text-[12px] text-slate-400">{{ c.tel }}</div></td>
+                      <td class="px-5 py-3 text-slate-600 num">{{ c.doc }}</td>
+                      <td class="px-5 py-3 text-slate-600">{{ c.direccion }}</td>
+                      <td class="px-5 py-3"><span class="{{ c.zonaBadge }}">{{ c.zona }}</span> <span class="text-slate-500 num">E{{ c.estrato }}</span></td>
+                      <td class="px-5 py-3"><span class="{{ c.subBadge }}">{{ c.subLabel }}</span></td>
+                      <td class="px-5 py-3"><span class="{{ c.badge }}">{{ c.estado }}</span></td>
+                      <td class="px-5 py-3">
+                        <div class="flex items-center justify-end gap-1">
+                          <button onClick="{{ c.onVer }}" title="Ver ficha" class="p-1.5 rounded-md text-slate-400 hover:text-[#1d4e89] hover:bg-blue-50"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="2.8"/></svg></button>
+                          <button onClick="{{ c.onEdit }}" title="Editar" class="p-1.5 rounded-md text-slate-400 hover:text-amber-600 hover:bg-amber-50"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button>
+                          <button onClick="{{ c.onDel }}" title="Eliminar" class="p-1.5 rounded-md text-slate-400 hover:text-rose-600 hover:bg-rose-50"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+                        </div>
+                      </td>
+                    </tr>
+                  </sc-for>
+                </tbody>
+              </table>
+            </div>
+            <div class="px-5 py-3 border-t border-slate-100 flex items-center justify-between gap-2"><span class="text-[12px] text-slate-400">{{ cliPg.label }}</span><div class="flex items-center gap-1"><button onClick="{{ cliPg.prev }}" disabled="{{ cliPg.prevDis }}" class="{{ cliPg.prevCls }}">Anterior</button><span class="text-[12px] text-slate-500 px-2 num">{{ cliPg.page }}</span><button onClick="{{ cliPg.next }}" disabled="{{ cliPg.nextDis }}" class="{{ cliPg.nextCls }}">Siguiente</button></div></div>
+          </div>
+        </div>
+        </sc-if>
+
+        <!-- ===== MEDIDORES ===== -->
+        <sc-if value="{{ vMedidores }}" hint-placeholder-val="">
+        <div class="space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center gap-3">
+            <div class="relative flex-1 max-w-md">
+              <svg class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3" stroke-linecap="round"/></svg>
+              <input value="{{ qMedidor }}" onInput="{{ onQMedidor }}" placeholder="Buscar por N° de contador, cliente o ubicación…" class="w-full h-10 pl-9 pr-3 rounded-lg border border-slate-300 text-sm focus:border-[#1d4e89] focus:ring-2 focus:ring-[#1d4e89]/20 outline-none bg-white"/>
+            </div>
+            <button onClick="{{ newMedidor }}" class="h-10 px-4 rounded-lg bg-[#1d4e89] hover:bg-[#12395c] text-white font-semibold text-sm flex items-center gap-2 shadow-sm whitespace-nowrap"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14" stroke-linecap="round"/></svg>Nuevo medidor</button>
+          </div>
+          <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-sm">
+                <thead><tr class="text-left text-[12px] text-slate-400 uppercase tracking-wide bg-slate-50/60"><th class="px-5 py-3 font-semibold">N° contador</th><th class="px-5 py-3 font-semibold">Tipo</th><th class="px-5 py-3 font-semibold">Cliente asociado</th><th class="px-5 py-3 font-semibold">Ubicación</th><th class="px-5 py-3 font-semibold text-right">Lect. ant.</th><th class="px-5 py-3 font-semibold text-right">Lect. act.</th><th class="px-5 py-3 font-semibold text-right">Consumo</th><th class="px-5 py-3 font-semibold">Estado</th><th class="px-5 py-3 font-semibold text-right">Acciones</th></tr></thead>
+                <tbody class="divide-y divide-slate-100">
+                  <sc-for list="{{ medidoresRows }}" as="m" hint-placeholder-count="6">
+                    <tr class="hover:bg-slate-50/60">
+                      <td class="px-5 py-3 font-semibold text-slate-700 num">{{ m.serie }}</td>
+                      <td class="px-5 py-3 text-slate-500">{{ m.tipo }}</td>
+                      <td class="px-5 py-3 text-slate-600">{{ m.cliente }}</td>
+                      <td class="px-5 py-3 text-slate-500">{{ m.ubicacion }}</td>
+                      <td class="px-5 py-3 text-right text-slate-500 num">{{ m.ant }}</td>
+                      <td class="px-5 py-3 text-right text-slate-700 font-medium num">{{ m.act }}</td>
+                      <td class="px-5 py-3 text-right font-semibold text-[#1d4e89] num">{{ m.consumo }} m³</td>
+                      <td class="px-5 py-3"><span class="{{ m.badge }}">{{ m.estado }}</span></td>
+                      <td class="px-5 py-3">
+                        <div class="flex items-center justify-end gap-1">
+                          <button onClick="{{ m.onLectura }}" title="Registrar lectura" class="p-1.5 rounded-md text-slate-400 hover:text-emerald-600 hover:bg-emerald-50"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19V5M4 19h16" stroke-linecap="round"/><path d="M8 15v-3M12 15V8M16 15v-5" stroke-linecap="round"/></svg></button>
+                          <button onClick="{{ m.onEdit }}" title="Editar / reasignar" class="p-1.5 rounded-md text-slate-400 hover:text-amber-600 hover:bg-amber-50"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button>
+                          <button onClick="{{ m.onDel }}" title="Eliminar" class="p-1.5 rounded-md text-slate-400 hover:text-rose-600 hover:bg-rose-50"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+                        </div>
+                      </td>
+                    </tr>
+                  </sc-for>
+                </tbody>
+              </table>
+            </div>
+            <div class="px-5 py-3 border-t border-slate-100 flex items-center justify-between gap-2"><span class="text-[12px] text-slate-400">{{ medPg.label }}</span><div class="flex items-center gap-1"><button onClick="{{ medPg.prev }}" disabled="{{ medPg.prevDis }}" class="{{ medPg.prevCls }}">Anterior</button><span class="text-[12px] text-slate-500 px-2 num">{{ medPg.page }}</span><button onClick="{{ medPg.next }}" disabled="{{ medPg.nextDis }}" class="{{ medPg.nextCls }}">Siguiente</button></div></div>
+          </div>
+        </div>
+        </sc-if>
+
+        <!-- ===== PERIODOS ===== -->
+        <sc-if value="{{ vPeriodos }}" hint-placeholder-val="">
+        <div class="space-y-4">
+          <div class="flex items-center justify-between gap-3">
+            <div class="text-[13px] text-slate-500">{{ periodoHint }}</div>
+            <button onClick="{{ tryAbrirPeriodo }}" class="{{ abrirBtnCls }}" disabled="{{ hayAbierto }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14" stroke-linecap="round"/></svg>Abrir nuevo periodo</button>
+          </div>
+          <sc-if value="{{ hayAbierto }}" hint-placeholder-val="">
+            <div class="flex items-center gap-2 text-[13px] text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-4 py-2.5"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v4m0 4h.01" stroke-linecap="round"/><circle cx="12" cy="12" r="9"/></svg>Hay un periodo abierto. Debe cerrarlo (se generarán las facturas de los clientes activos) antes de abrir uno nuevo.</div>
+          </sc-if>
+          <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+            <table class="w-full text-sm">
+              <thead><tr class="text-left text-[12px] text-slate-400 uppercase tracking-wide bg-slate-50/60"><th class="px-5 py-3 font-semibold">Periodo</th><th class="px-5 py-3 font-semibold">Fecha inicio</th><th class="px-5 py-3 font-semibold">Fecha final</th><th class="px-5 py-3 font-semibold text-right">Clientes fact.</th><th class="px-5 py-3 font-semibold text-right">Total facturado</th><th class="px-5 py-3 font-semibold">Estado</th><th class="px-5 py-3 font-semibold text-right">Acción</th></tr></thead>
+              <tbody class="divide-y divide-slate-100">
+                <sc-for list="{{ periodosRows }}" as="p" hint-placeholder-count="3">
+                  <tr class="hover:bg-slate-50/60">
+                    <td class="px-5 py-3 font-semibold text-slate-700">{{ p.label }}</td>
+                    <td class="px-5 py-3 text-slate-500 num">{{ p.inicio }}</td>
+                    <td class="px-5 py-3 text-slate-500 num">{{ p.fin }}</td>
+                    <td class="px-5 py-3 text-right text-slate-600 num">{{ p.clientes }}</td>
+                    <td class="px-5 py-3 text-right font-semibold text-slate-700 num">{{ p.total }}</td>
+                    <td class="px-5 py-3"><span class="{{ p.badge }}">{{ p.estado }}</span></td>
+                    <td class="px-5 py-3 text-right"><sc-if value="{{ p.abierto }}" hint-placeholder-val=""><button onClick="{{ p.onCerrar }}" class="h-8 px-3 rounded-md bg-slate-800 hover:bg-slate-900 text-white text-[12px] font-semibold">Cerrar y facturar</button></sc-if><sc-if value="{{ p.cerrado }}" hint-placeholder-val=""><span class="text-slate-300">—</span></sc-if></td>
+                  </tr>
+                </sc-for>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        </sc-if>
+
+        <!-- ===== FACTURACION ===== -->
+        <sc-if value="{{ vFacturacion }}" hint-placeholder-val="">
+        <div class="space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center gap-3">
+            <div class="flex items-center gap-1 bg-white border border-slate-200 rounded-lg p-1">
+              <button onClick="{{ setFTodas }}" class="{{ ffBtn.todas }}">Todas</button>
+              <button onClick="{{ setFPagada }}" class="{{ ffBtn.pagada }}">Pagadas</button>
+              <button onClick="{{ setFPendiente }}" class="{{ ffBtn.pendiente }}">Pendientes</button>
+              <button onClick="{{ setFVencida }}" class="{{ ffBtn.vencida }}">Vencidas</button>
+            </div>
+            <div class="relative flex-1 max-w-xs">
+              <svg class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3" stroke-linecap="round"/></svg>
+              <input value="{{ qFactura }}" onInput="{{ onQFactura }}" placeholder="Buscar por cliente, cédula/NIT, N° factura o contador…" class="w-full h-10 pl-9 pr-3 rounded-lg border border-slate-300 text-sm focus:border-[#1d4e89] focus:ring-2 focus:ring-[#1d4e89]/20 outline-none bg-white"/>
+            </div>
+            <div class="sm:ml-auto flex items-center gap-2"><span class="text-[13px] text-slate-400 truncate">{{ currentPeriodo }}</span><button onClick="{{ generarFacturasPeriodo }}" class="{{ genBtnCls }}" disabled="{{ noAbierto }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h9l4 4v14H6Z"/><path d="M9 13h6M9 17h4" stroke-linecap="round"/></svg>Generar facturas del periodo</button></div>
+          </div>
+          <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-sm">
+                <thead><tr class="text-left text-[12px] text-slate-400 uppercase tracking-wide bg-slate-50/60"><th class="px-5 py-3 font-semibold">Factura</th><th class="px-5 py-3 font-semibold">Cliente</th><th class="px-5 py-3 font-semibold">Periodo</th><th class="px-5 py-3 font-semibold text-right">Consumo</th><th class="px-5 py-3 font-semibold text-right">Total</th><th class="px-5 py-3 font-semibold">Vence</th><th class="px-5 py-3 font-semibold">Estado</th><th class="px-5 py-3 font-semibold text-right">Acción</th></tr></thead>
+                <tbody class="divide-y divide-slate-100">
+                  <sc-for list="{{ facturasRows }}" as="f" hint-placeholder-count="6">
+                    <tr class="hover:bg-slate-50/60">
+                      <td class="px-5 py-3 font-semibold text-slate-700 num">{{ f.id }}</td>
+                      <td class="px-5 py-3"><div class="text-slate-600">{{ f.cliente }}</div><sc-if value="{{ f.subsidio }}" hint-placeholder-val=""><span class="text-[11px] text-teal-600 font-semibold">subsidiado −70%</span></sc-if></td>
+                      <td class="px-5 py-3 text-slate-500">{{ f.periodo }}</td>
+                      <td class="px-5 py-3 text-right text-slate-600 num">{{ f.consumo }} m³</td>
+                      <td class="px-5 py-3 text-right font-semibold text-slate-700 num">{{ f.total }}</td>
+                      <td class="px-5 py-3 text-slate-500 num">{{ f.vence }}</td>
+                      <td class="px-5 py-3"><span class="{{ f.badge }}">{{ f.estado }}</span></td>
+                      <td class="px-5 py-3 text-right"><button onClick="{{ f.onVer }}" class="h-8 px-3 rounded-md border border-slate-300 hover:border-[#1d4e89] hover:text-[#1d4e89] text-slate-600 text-[12px] font-semibold">Ver factura</button></td>
+                    </tr>
+                  </sc-for>
+                </tbody>
+              </table>
+            </div>
+            <div class="px-5 py-3 border-t border-slate-100 flex items-center justify-between gap-3 flex-wrap text-[12px] text-slate-400"><span>{{ facPg.label }} · Total filtrado: <b class="text-slate-600 num">{{ facturasTotalSum }}</b></span><div class="flex items-center gap-1"><button onClick="{{ facPg.prev }}" disabled="{{ facPg.prevDis }}" class="{{ facPg.prevCls }}">Anterior</button><span class="text-slate-500 px-2 num">{{ facPg.page }}</span><button onClick="{{ facPg.next }}" disabled="{{ facPg.nextDis }}" class="{{ facPg.nextCls }}">Siguiente</button></div></div>
+          </div>
+        </div>
+        </sc-if>
+
+        <!-- ===== PAGOS ===== -->
+        <sc-if value="{{ vPagos }}" hint-placeholder-val="">
+        <div class="space-y-4">
+          <div class="flex items-center justify-between gap-3">
+            <div class="text-[13px] text-slate-500">Pagos totales y parciales · el saldo de un pago parcial pasa como deuda anterior</div>
+            <button onClick="{{ newPago }}" class="h-10 px-4 rounded-lg bg-[#1d4e89] hover:bg-[#12395c] text-white font-semibold text-sm flex items-center gap-2 shadow-sm whitespace-nowrap"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14" stroke-linecap="round"/></svg>Registrar pago</button>
+          </div>
+          <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-sm">
+                <thead><tr class="text-left text-[12px] text-slate-400 uppercase tracking-wide bg-slate-50/60"><th class="px-5 py-3 font-semibold">Recibo</th><th class="px-5 py-3 font-semibold">Factura</th><th class="px-5 py-3 font-semibold">Cliente</th><th class="px-5 py-3 font-semibold">Fecha</th><th class="px-5 py-3 font-semibold">Método</th><th class="px-5 py-3 font-semibold">Tipo</th><th class="px-5 py-3 font-semibold text-right">Valor</th><th class="px-5 py-3 font-semibold">Estado</th><th class="px-5 py-3 font-semibold text-right">Acciones</th></tr></thead>
+                <tbody class="divide-y divide-slate-100">
+                  <sc-for list="{{ pagosRows }}" as="p" hint-placeholder-count="6">
+                    <tr class="hover:bg-slate-50/60">
+                      <td class="px-5 py-3 font-semibold text-slate-700 num">{{ p.id }}</td>
+                      <td class="px-5 py-3 text-slate-500 num">{{ p.facturaId }}</td>
+                      <td class="px-5 py-3 text-slate-600">{{ p.cliente }}</td>
+                      <td class="px-5 py-3 text-slate-500 num">{{ p.fecha }}</td>
+                      <td class="px-5 py-3 text-slate-500">{{ p.metodo }}</td>
+                      <td class="px-5 py-3 text-slate-500">{{ p.tipo }}</td>
+                      <td class="px-5 py-3 text-right font-semibold text-slate-700 num">{{ p.valor }}</td>
+                      <td class="px-5 py-3"><span class="{{ p.badge }}">{{ p.estado }}</span></td>
+                      <td class="px-5 py-3">
+                        <div class="flex items-center justify-end gap-1">
+                          <button onClick="{{ p.onEdit }}" title="Editar" class="p-1.5 rounded-md text-slate-400 hover:text-amber-600 hover:bg-amber-50"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button>
+                          <button onClick="{{ p.onAnular }}" title="Anular" disabled="{{ p.anulado }}" class="{{ p.anularCls }}"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="m5 5 14 14" stroke-linecap="round"/></svg></button>
+                        </div>
+                      </td>
+                    </tr>
+                  </sc-for>
+                </tbody>
+              </table>
+            </div>
+            <div class="px-5 py-3 border-t border-slate-100 flex items-center justify-between gap-3 flex-wrap text-[12px] text-slate-400"><span>{{ pagPg.label }} · Recaudado (aplicados): <b class="text-slate-600 num">{{ pagosAplicadosSum }}</b></span><div class="flex items-center gap-1"><button onClick="{{ pagPg.prev }}" disabled="{{ pagPg.prevDis }}" class="{{ pagPg.prevCls }}">Anterior</button><span class="text-slate-500 px-2 num">{{ pagPg.page }}</span><button onClick="{{ pagPg.next }}" disabled="{{ pagPg.nextDis }}" class="{{ pagPg.nextCls }}">Siguiente</button></div></div>
+          </div>
+        </div>
+        </sc-if>
+
+        <!-- ===== ADMINISTRACION ===== -->
+        <sc-if value="{{ vAdmin }}" hint-placeholder-val="">
+        <div class="space-y-6">
+          <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5">
+            <div class="mb-4"><h3 class="font-bold text-slate-800">Tarifa escalonada por tramos</h3><p class="text-[13px] text-slate-400 mt-0.5">Cargo fijo + costo por tramos de consumo. Valores aplicados al calcular las facturas.</p></div>
+            <form ref="{{ cfgRef }}" onSubmit="{{ saveConfig }}" class="space-y-5">
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div><label class="block text-[13px] font-semibold text-slate-600 mb-1.5">Cargo fijo mensual</label><div class="relative"><span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm">$</span><input name="cargo" type="number" defaultValue="{{ cfg.cargoFijo }}" class="w-full h-10 pl-7 pr-3 rounded-lg border border-slate-300 text-sm num outline-none focus:border-[#1d4e89]"/></div></div>
+                <div><label class="block text-[13px] font-semibold text-slate-600 mb-1.5">% Subsidio</label><input name="subsidioPct" type="number" defaultValue="{{ cfg.subsidioPct }}" class="w-full h-10 px-3 rounded-lg border border-slate-300 text-sm num outline-none focus:border-[#1d4e89]"/></div>
+              </div>
+              <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+                <div class="rounded-lg border border-slate-200 p-4 bg-slate-50/50">
+                  <div class="flex items-center gap-2 mb-3"><span class="h-2.5 w-2.5 rounded-full bg-sky-500"></span><span class="font-semibold text-slate-700 text-[14px]">Tramo básico</span></div>
+                  <div class="space-y-3">
+                    <div><label class="block text-[12px] text-slate-500 mb-1">Hasta (m³)</label><input name="limBasico" type="number" defaultValue="{{ cfg.limBasico }}" class="w-full h-9 px-3 rounded-lg border border-slate-300 text-sm num outline-none focus:border-[#1d4e89]"/></div>
+                    <div><label class="block text-[12px] text-slate-500 mb-1">Precio por m³</label><div class="relative"><span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm">$</span><input name="precioBasico" type="number" defaultValue="{{ cfg.precioBasico }}" class="w-full h-9 pl-7 pr-3 rounded-lg border border-slate-300 text-sm num outline-none focus:border-[#1d4e89]"/></div></div>
+                  </div>
+                </div>
+                <div class="rounded-lg border border-slate-200 p-4 bg-slate-50/50">
+                  <div class="flex items-center gap-2 mb-3"><span class="h-2.5 w-2.5 rounded-full bg-indigo-500"></span><span class="font-semibold text-slate-700 text-[14px]">Tramo complementario</span></div>
+                  <div class="space-y-3">
+                    <div><label class="block text-[12px] text-slate-500 mb-1">Hasta (m³)</label><input name="limComplementario" type="number" defaultValue="{{ cfg.limComplementario }}" class="w-full h-9 px-3 rounded-lg border border-slate-300 text-sm num outline-none focus:border-[#1d4e89]"/></div>
+                    <div><label class="block text-[12px] text-slate-500 mb-1">Precio por m³</label><div class="relative"><span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm">$</span><input name="precioComplementario" type="number" defaultValue="{{ cfg.precioComplementario }}" class="w-full h-9 pl-7 pr-3 rounded-lg border border-slate-300 text-sm num outline-none focus:border-[#1d4e89]"/></div></div>
+                  </div>
+                </div>
+                <div class="rounded-lg border border-slate-200 p-4 bg-slate-50/50">
+                  <div class="flex items-center gap-2 mb-3"><span class="h-2.5 w-2.5 rounded-full bg-rose-500"></span><span class="font-semibold text-slate-700 text-[14px]">Tramo suntuario</span></div>
+                  <div class="space-y-3">
+                    <div><label class="block text-[12px] text-slate-500 mb-1">Excedente (m³)</label><input value="mayor al complementario" disabled class="w-full h-9 px-3 rounded-lg border border-slate-200 text-sm text-slate-400 bg-slate-100"/></div>
+                    <div><label class="block text-[12px] text-slate-500 mb-1">Precio por m³</label><div class="relative"><span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm">$</span><input name="precioSuntuario" type="number" defaultValue="{{ cfg.precioSuntuario }}" class="w-full h-9 pl-7 pr-3 rounded-lg border border-slate-300 text-sm num outline-none focus:border-[#1d4e89]"/></div></div>
+                  </div>
+                </div>
+              </div>
+              <div class="flex items-center gap-3 pt-1"><button type="submit" class="h-10 px-5 rounded-lg bg-[#1d4e89] hover:bg-[#12395c] text-white font-semibold text-sm">Guardar configuración</button><span class="text-[12px] text-slate-400">Ejemplo 32 m³ sin subsidio → {{ cfgExample }}</span></div>
+            </form>
+          </div>
+
+          <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between"><h3 class="font-bold text-slate-800">Usuarios del sistema</h3><button onClick="{{ newUsuario }}" class="h-9 px-3.5 rounded-lg bg-[#1d4e89] hover:bg-[#12395c] text-white font-semibold text-[13px] flex items-center gap-1.5"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14" stroke-linecap="round"/></svg>Nuevo usuario</button></div>
+            <table class="w-full text-sm">
+              <thead><tr class="text-left text-[12px] text-slate-400 uppercase tracking-wide bg-slate-50/60"><th class="px-5 py-3 font-semibold">Usuario</th><th class="px-5 py-3 font-semibold">Correo</th><th class="px-5 py-3 font-semibold">Rol</th><th class="px-5 py-3 font-semibold">Último acceso</th><th class="px-5 py-3 font-semibold">Estado</th><th class="px-5 py-3 font-semibold text-right">Acciones</th></tr></thead>
+              <tbody class="divide-y divide-slate-100">
+                <sc-for list="{{ usuariosRows }}" as="u" hint-placeholder-count="4">
+                  <tr class="hover:bg-slate-50/60">
+                    <td class="px-5 py-3"><div class="flex items-center gap-2.5"><div class="h-8 w-8 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center font-bold text-[12px]">{{ u.initials }}</div><span class="font-semibold text-slate-700">{{ u.nombre }}</span></div></td>
+                    <td class="px-5 py-3 text-slate-500">{{ u.email }}</td>
+                    <td class="px-5 py-3"><span class="{{ u.rolBadge }}">{{ u.rol }}</span></td>
+                    <td class="px-5 py-3 text-slate-500 num">{{ u.ultimo }}</td>
+                    <td class="px-5 py-3"><span class="{{ u.badge }}">{{ u.estado }}</span></td>
+                    <td class="px-5 py-3"><div class="flex items-center justify-end gap-1"><button onClick="{{ u.onEdit }}" title="Editar" class="p-1.5 rounded-md text-slate-400 hover:text-amber-600 hover:bg-amber-50"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button><button onClick="{{ u.onToggle }}" title="Activar/Desactivar" class="p-1.5 rounded-md text-slate-400 hover:text-rose-600 hover:bg-rose-50"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18.4 6.6a9 9 0 1 1-12.8 0" stroke-linecap="round"/><path d="M12 2v8" stroke-linecap="round"/></svg></button></div></td>
+                  </tr>
+                </sc-for>
+              </tbody>
+            </table>
+            <div class="px-5 py-3 border-t border-slate-100 flex items-center justify-between gap-2"><span class="text-[12px] text-slate-400">{{ usuPg.label }}</span><div class="flex items-center gap-1"><button onClick="{{ usuPg.prev }}" disabled="{{ usuPg.prevDis }}" class="{{ usuPg.prevCls }}">Anterior</button><span class="text-[12px] text-slate-500 px-2 num">{{ usuPg.page }}</span><button onClick="{{ usuPg.next }}" disabled="{{ usuPg.nextDis }}" class="{{ usuPg.nextCls }}">Siguiente</button></div></div>
+          </div>
+
+          <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="px-5 py-4 border-b border-slate-100"><h3 class="font-bold text-slate-800">Log de auditoría</h3></div>
+            <table class="w-full text-sm">
+              <thead><tr class="text-left text-[12px] text-slate-400 uppercase tracking-wide bg-slate-50/60"><th class="px-5 py-3 font-semibold">Fecha</th><th class="px-5 py-3 font-semibold">Usuario</th><th class="px-5 py-3 font-semibold">Módulo</th><th class="px-5 py-3 font-semibold">Acción</th></tr></thead>
+              <tbody class="divide-y divide-slate-100">
+                <sc-for list="{{ auditRows }}" as="a" hint-placeholder-count="5">
+                  <tr class="hover:bg-slate-50/60"><td class="px-5 py-3 text-slate-500 num">{{ a.fecha }}</td><td class="px-5 py-3 text-slate-600 font-medium">{{ a.usuario }}</td><td class="px-5 py-3 text-slate-500">{{ a.modulo }}</td><td class="px-5 py-3 text-slate-600">{{ a.accion }}</td></tr>
+                </sc-for>
+              </tbody>
+            </table>
+            <div class="px-5 py-3 border-t border-slate-100 flex items-center justify-between gap-2"><span class="text-[12px] text-slate-400">{{ audPg.label }}</span><div class="flex items-center gap-1"><button onClick="{{ audPg.prev }}" disabled="{{ audPg.prevDis }}" class="{{ audPg.prevCls }}">Anterior</button><span class="text-[12px] text-slate-500 px-2 num">{{ audPg.page }}</span><button onClick="{{ audPg.next }}" disabled="{{ audPg.nextDis }}" class="{{ audPg.nextCls }}">Siguiente</button></div></div>
+          </div>
+        </div>
+        </sc-if>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- ============ MODALS ============ -->
+  <!-- Cliente -->
+  <sc-if value="{{ mCliente }}" hint-placeholder-val="">
+    <div class="fixed inset-0 z-50 flex items-center justify-center p-4"><div onClick="{{ closeModal }}" class="absolute inset-0 bg-slate-900/50"></div>
+      <div class="relative bg-white rounded-2xl shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto">
+        <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between sticky top-0 bg-white"><h3 class="font-bold text-slate-800 text-lg">{{ modalTitle }}</h3><button onClick="{{ closeModal }}" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-400"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12" stroke-linecap="round"/></svg></button></div>
+        <form ref="{{ formRef }}" onSubmit="{{ saveCliente }}" class="p-6 space-y-4">
+          <div><label class="block text-[13px] font-semibold text-slate-600 mb-1.5">Nombre / Razón social</label><input name="nombre" defaultValue="{{ mform.nombre }}" required class="w-full h-10 px-3 rounded-lg border border-slate-300 text-sm outline-none focus:border-[#1d4e89]"/></div>
+          <div class="grid grid-cols-2 gap-4">
+            <div><label class="block text-[13px] font-semibold text-slate-600 mb-1.5">Tipo doc.</label><select name="docTipo" defaultValue="{{ mform.docTipo }}" class="w-full h-10 px-3 rounded-lg border border-slate-300 text-sm bg-white outline-none focus:border-[#1d4e89]"><option>CC</option><option>NIT</option><option>CE</option></select></div>
+            <div><label class="block text-[13px] font-semibold text-slate-600 mb-1.5">Cédula / NIT</label><input name="doc" defaultValue="{{ mform.doc }}" required class="w-full h-10 px-3 rounded-lg border border-slate-300 text-sm num outline-none focus:border-[#1d4e89]"/></div>
+          </div>
+          <div><label class="block text-[13px] font-semibold text-slate-600 mb-1.5">Dirección</label><input name="direccion" defaultValue="{{ mform.direccion }}" class="w-full h-10 px-3 rounded-lg border border-slate-300 text-sm outline-none focus:border-[#1d4e89]"/></div>
+          <div class="grid grid-cols-3 gap-4">
+            <div><label class="block text-[13px] font-semibold text-slate-600 mb-1.5">Teléfono</label><input name="tel" defaultValue="{{ mform.tel }}" class="w-full h-10 px-3 rounded-lg border border-slate-300 text-sm num outline-none focus:border-[#1d4e89]"/></div>
+            <div><label class="block text-[13px] font-semibold text-slate-600 mb-1.5">Zona</label><select name="zona" defaultValue="{{ mform.zona }}" class="w-full h-10 px-3 rounded-lg border border-slate-300 text-sm bg-white outline-none focus:border-[#1d4e89]"><option>Urbano</option><option>Rural</option></select></div>
+            <div><label class="block text-[13px] font-semibold text-slate-600 mb-1.5">Estrato</label><select name="estrato" defaultValue="{{ mform.estrato }}" class="w-full h-10 px-3 rounded-lg border border-slate-300 text-sm bg-white outline-none focus:border-[#1d4e89]"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></div>
+          </div>
+          <div class="rounded-lg bg-teal-50 border border-teal-200 p-3.5">
+            <label class="flex items-start gap-3 cursor-pointer">
+              <input name="subsidio" type="checkbox" defaultChecked="{{ mform.subsidio }}" class="mt-0.5 h-4 w-4 rounded border-slate-300"/>
+              <span><span class="block text-[13px] font-semibold text-teal-800">Aplicar subsidio (−70% sobre el subtotal)</span><span class="block text-[12px] text-teal-600 mt-0.5">Se activa automáticamente para zona Rural o estrato 1–2. Puede anularse manualmente aquí.</span></span>
+            </label>
+          </div>
+          <div class="flex items-center justify-end gap-3 pt-2"><button type="button" onClick="{{ closeModal }}" class="h-10 px-4 rounded-lg border border-slate-300 text-slate-600 font-semibold text-sm hover:bg-slate-50">Cancelar</button><button type="submit" class="h-10 px-5 rounded-lg bg-[#1d4e89] hover:bg-[#12395c] text-white font-semibold text-sm">Guardar</button></div>
+        </form>
+      </div>
+    </div>
+  </sc-if>
+
+  <!-- Cliente detalle -->
+  <sc-if value="{{ mDetalle }}" hint-placeholder-val="">
+    <div class="fixed inset-0 z-50 flex justify-end"><div onClick="{{ closeModal }}" class="absolute inset-0 bg-slate-900/50"></div>
+      <div class="relative bg-slate-50 w-full max-w-xl h-full overflow-y-auto shadow-2xl">
+        <div class="bg-white px-6 py-4 border-b border-slate-200 flex items-center justify-between sticky top-0 z-10"><h3 class="font-bold text-slate-800 text-lg">Ficha del cliente</h3><button onClick="{{ closeModal }}" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-400"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12" stroke-linecap="round"/></svg></button></div>
+        <div class="p-6 space-y-5">
+          <div class="bg-white rounded-xl border border-slate-200 p-5">
+            <div class="flex items-start gap-4">
+              <div class="h-14 w-14 rounded-xl bg-[#1d4e89] text-white flex items-center justify-center font-bold text-lg shrink-0">{{ detalle.initials }}</div>
+              <div class="flex-1"><div class="flex items-center gap-2 flex-wrap"><h4 class="font-bold text-slate-800 text-lg">{{ detalle.nombre }}</h4><span class="{{ detalle.badge }}">{{ detalle.estado }}</span><span class="{{ detalle.subBadge }}">{{ detalle.subLabel }}</span></div><div class="text-[13px] text-slate-500 mt-0.5">{{ detalle.docTipo }} {{ detalle.doc }}</div></div>
+            </div>
+            <div class="grid grid-cols-2 gap-4 mt-5 text-sm">
+              <div><div class="text-[12px] text-slate-400">Dirección</div><div class="text-slate-700 font-medium">{{ detalle.direccion }}</div></div>
+              <div><div class="text-[12px] text-slate-400">Teléfono</div><div class="text-slate-700 font-medium num">{{ detalle.tel }}</div></div>
+              <div><div class="text-[12px] text-slate-400">Zona · Estrato</div><div class="text-slate-700 font-medium">{{ detalle.zona }} · E{{ detalle.estrato }}</div></div>
+              <div><div class="text-[12px] text-slate-400">N° contador</div><div class="text-slate-700 font-medium num">{{ detalle.medidor }}</div></div>
+            </div>
+            <div class="grid grid-cols-2 gap-4 mt-4">
+              <div class="rounded-lg bg-rose-50 border border-rose-100 px-4 py-3"><div class="text-[12px] text-rose-500 font-medium">Facturas vencidas</div><div class="text-2xl font-extrabold text-rose-600 num">{{ detalle.vencidas }}</div></div>
+              <div class="rounded-lg bg-slate-50 border border-slate-100 px-4 py-3"><div class="text-[12px] text-slate-400 font-medium">Deuda anterior</div><div class="text-2xl font-extrabold text-slate-700 num">{{ detalle.deuda }}</div></div>
+            </div>
+          </div>
+          <div class="bg-white rounded-xl border border-slate-200 overflow-hidden">
+            <div class="px-5 py-3 border-b border-slate-100 font-bold text-slate-700 text-[15px]">Historial de consumos y facturas</div>
+            <table class="w-full text-sm"><thead><tr class="text-left text-[12px] text-slate-400 uppercase bg-slate-50/60"><th class="px-5 py-2.5 font-semibold">Periodo</th><th class="px-5 py-2.5 font-semibold text-right">Consumo</th><th class="px-5 py-2.5 font-semibold text-right">Valor</th><th class="px-5 py-2.5 font-semibold">Estado</th></tr></thead>
+              <tbody class="divide-y divide-slate-100"><sc-for list="{{ detalle.consumos }}" as="h" hint-placeholder-count="3"><tr><td class="px-5 py-2.5 text-slate-600">{{ h.periodo }}</td><td class="px-5 py-2.5 text-right text-slate-600 num">{{ h.consumo }} m³</td><td class="px-5 py-2.5 text-right font-semibold text-slate-700 num">{{ h.valor }}</td><td class="px-5 py-2.5"><span class="{{ h.badge }}">{{ h.estado }}</span></td></tr></sc-for></tbody>
+            </table>
+          </div>
+          <div class="bg-white rounded-xl border border-slate-200 overflow-hidden">
+            <div class="px-5 py-3 border-b border-slate-100 font-bold text-slate-700 text-[15px]">Historial de pagos</div>
+            <table class="w-full text-sm"><thead><tr class="text-left text-[12px] text-slate-400 uppercase bg-slate-50/60"><th class="px-5 py-2.5 font-semibold">Recibo</th><th class="px-5 py-2.5 font-semibold">Fecha</th><th class="px-5 py-2.5 font-semibold">Tipo</th><th class="px-5 py-2.5 font-semibold text-right">Valor</th></tr></thead>
+              <tbody class="divide-y divide-slate-100"><sc-for list="{{ detalle.pagos }}" as="p" hint-placeholder-count="2"><tr><td class="px-5 py-2.5 text-slate-600 num">{{ p.id }}</td><td class="px-5 py-2.5 text-slate-500 num">{{ p.fecha }}</td><td class="px-5 py-2.5 text-slate-500">{{ p.tipo }}</td><td class="px-5 py-2.5 text-right font-semibold text-slate-700 num">{{ p.valor }}</td></tr></sc-for></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
+  <!-- Medidor -->
+  <sc-if value="{{ mMedidor }}" hint-placeholder-val="">
+    <div class="fixed inset-0 z-50 flex items-center justify-center p-4"><div onClick="{{ closeModal }}" class="absolute inset-0 bg-slate-900/50"></div>
+      <div class="relative bg-white rounded-2xl shadow-2xl w-full max-w-md">
+        <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between"><h3 class="font-bold text-slate-800 text-lg">{{ modalTitle }}</h3><button onClick="{{ closeModal }}" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-400"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12" stroke-linecap="round"/></svg></button></div>
+        <form ref="{{ formRef }}" onSubmit="{{ saveMedidor }}" class="p-6 space-y-4">
+          <div><label class="block text-[13px] font-semibold text-slate-600 mb-1.5">N° de contador</label><input name="serie" defaultValue="{{ mform.serie }}" placeholder="18-026531" required class="w-full h-10 px-3 rounded-lg border border-slate-300 text-sm num outline-none focus:border-[#1d4e89]"/></div>
+          <div class="grid grid-cols-2 gap-4">
+            <div><label class="block text-[13px] font-semibold text-slate-600 mb-1.5">Tipo</label><input name="tipo" defaultValue="{{ mform.tipo }}" placeholder="Convencional" list="tiposMedidor" class="w-full h-10 px-3 rounded-lg border border-slate-300 text-sm outline-none focus:border-[#1d4e89]"/><datalist id="tiposMedidor"><option>Convencional</option><option>Volumétrico</option><option>Ultrasónico</option><option>Inteligente</option></datalist></div>
+            <div><label class="block text-[13px] font-semibold text-slate-600 mb-1.5">Estado</label><select name="estado" defaultValue="{{ mform.estado }}" class="w-full h-10 px-3 rounded-lg border border-slate-300 text-sm bg-white outline-none focus:border-[#1d4e89]"><option>Activo</option><option>Dañado</option><option>En revisión</option></select></div>
+          </div>
+          <div><label class="block text-[13px] font-semibold text-slate-600 mb-1.5">Cliente asociado</label><select name="clienteId" defaultValue="{{ mform.clienteId }}" class="w-full h-10 px-3 rounded-lg border border-slate-300 text-sm bg-white outline-none focus:border-[#1d4e89]"><sc-for list="{{ clientesOpts }}" as="o" hint-placeholder-count="4"><option value="{{ o.id }}">{{ o.nombre }}</option></sc-for></select></div>
+          <div><label class="block text-[13px] font-semibold text-slate-600 mb-1.5">Ubicación</label><input name="ubicacion" defaultValue="{{ mform.ubicacion }}" class="w-full h-10 px-3 rounded-lg border border-slate-300 text-sm outline-none focus:border-[#1d4e89]"/></div>
+          <div class="flex items-center justify-end gap-3 pt-2"><button type="button" onClick="{{ closeModal }}" class="h-10 px-4 rounded-lg border border-slate-300 text-slate-600 font-semibold text-sm hover:bg-slate-50">Cancelar</button><button type="submit" class="h-10 px-5 rounded-lg bg-[#1d4e89] hover:bg-[#12395c] text-white font-semibold text-sm">Guardar</button></div>
+        </form>
+      </div>
+    </div>
+  </sc-if>
+
+  <!-- Lectura -->
+  <sc-if value="{{ mLectura }}" hint-placeholder-val="">
+    <div class="fixed inset-0 z-50 flex items-center justify-center p-4"><div onClick="{{ closeModal }}" class="absolute inset-0 bg-slate-900/50"></div>
+      <div class="relative bg-white rounded-2xl shadow-2xl w-full max-w-md">
+        <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between"><h3 class="font-bold text-slate-800 text-lg">Registrar lectura</h3><button onClick="{{ closeModal }}" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-400"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12" stroke-linecap="round"/></svg></button></div>
+        <form ref="{{ formRef }}" onSubmit="{{ saveLectura }}" class="p-6 space-y-4">
+          <div class="text-[13px] text-slate-500">Contador <b class="text-slate-700 num">{{ mform.serie }}</b> · {{ mform.cliente }}</div>
+          <div class="grid grid-cols-2 gap-4">
+            <div><label class="block text-[13px] font-semibold text-slate-600 mb-1.5">Lectura anterior</label><input value="{{ mform.act }}" disabled class="w-full h-10 px-3 rounded-lg border border-slate-200 bg-slate-100 text-slate-500 text-sm num"/></div>
+            <div><label class="block text-[13px] font-semibold text-slate-600 mb-1.5">Lectura actual</label><input name="lecturaActual" type="number" defaultValue="{{ mform.act }}" required class="w-full h-10 px-3 rounded-lg border border-slate-300 text-sm num outline-none focus:border-[#1d4e89]"/></div>
+          </div>
+          <div class="text-[12px] text-slate-400">El consumo (m³) se calcula como lectura actual − lectura anterior.</div>
+          <div class="flex items-center justify-end gap-3 pt-2"><button type="button" onClick="{{ closeModal }}" class="h-10 px-4 rounded-lg border border-slate-300 text-slate-600 font-semibold text-sm hover:bg-slate-50">Cancelar</button><button type="submit" class="h-10 px-5 rounded-lg bg-[#1d4e89] hover:bg-[#12395c] text-white font-semibold text-sm">Guardar lectura</button></div>
+        </form>
+      </div>
+    </div>
+  </sc-if>
+
+  <!-- Periodo -->
+  <sc-if value="{{ mPeriodo }}" hint-placeholder-val="">
+    <div class="fixed inset-0 z-50 flex items-center justify-center p-4"><div onClick="{{ closeModal }}" class="absolute inset-0 bg-slate-900/50"></div>
+      <div class="relative bg-white rounded-2xl shadow-2xl w-full max-w-md">
+        <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between"><h3 class="font-bold text-slate-800 text-lg">Abrir nuevo periodo</h3><button onClick="{{ closeModal }}" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-400"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12" stroke-linecap="round"/></svg></button></div>
+        <form ref="{{ formRef }}" onSubmit="{{ savePeriodo }}" class="p-6 space-y-4">
+          <div><label class="block text-[13px] font-semibold text-slate-600 mb-1.5">Nombre del periodo</label><input name="nombre" placeholder="Ej. Enero-Junio 2026" required class="w-full h-10 px-3 rounded-lg border border-slate-300 text-sm outline-none focus:border-[#1d4e89]"/></div>
+          <div class="grid grid-cols-2 gap-4">
+            <div><label class="block text-[13px] font-semibold text-slate-600 mb-1.5">Fecha inicio</label><input name="inicio" type="date" required class="w-full h-10 px-3 rounded-lg border border-slate-300 text-sm num outline-none focus:border-[#1d4e89]"/></div>
+            <div><label class="block text-[13px] font-semibold text-slate-600 mb-1.5">Fecha final</label><input name="fin" type="date" required class="w-full h-10 px-3 rounded-lg border border-slate-300 text-sm num outline-none focus:border-[#1d4e89]"/></div>
+          </div>
+          <div class="flex items-center justify-end gap-3 pt-2"><button type="button" onClick="{{ closeModal }}" class="h-10 px-4 rounded-lg border border-slate-300 text-slate-600 font-semibold text-sm hover:bg-slate-50">Cancelar</button><button type="submit" class="h-10 px-5 rounded-lg bg-[#1d4e89] hover:bg-[#12395c] text-white font-semibold text-sm">Abrir periodo</button></div>
+        </form>
+      </div>
+    </div>
+  </sc-if>
+
+  <!-- Resumen cierre -->
+  <sc-if value="{{ mResumen }}" hint-placeholder-val="">
+    <div class="fixed inset-0 z-50 flex items-center justify-center p-4"><div onClick="{{ closeModal }}" class="absolute inset-0 bg-slate-900/50"></div>
+      <div class="relative bg-white rounded-2xl shadow-2xl w-full max-w-md">
+        <div class="px-6 py-5 text-center border-b border-slate-100"><div class="mx-auto h-12 w-12 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center mb-3"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5" stroke-linecap="round" stroke-linejoin="round"/></svg></div><h3 class="font-bold text-slate-800 text-lg">Periodo cerrado</h3><p class="text-[13px] text-slate-500 mt-1">{{ resumen.label }}</p></div>
+        <div class="p-6 space-y-3">
+          <div class="flex items-center justify-between text-sm"><span class="text-slate-500">Clientes facturados</span><b class="text-slate-800 num">{{ resumen.clientes }}</b></div>
+          <div class="flex items-center justify-between text-sm"><span class="text-slate-500">Total facturado</span><b class="text-slate-800 num">{{ resumen.total }}</b></div>
+          <div class="flex items-center justify-between text-sm"><span class="text-slate-500">Facturas pendientes</span><b class="text-amber-600 num">{{ resumen.pendientes }}</b></div>
+          <button onClick="{{ closeModal }}" class="w-full h-10 mt-2 rounded-lg bg-[#1d4e89] hover:bg-[#12395c] text-white font-semibold text-sm">Entendido</button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
+  <!-- Factura (desglose) -->
+  <sc-if value="{{ mInvoice }}" hint-placeholder-val="">
+    <div class="fixed inset-0 z-50 flex items-center justify-center p-4"><div onClick="{{ closeModal }}" class="absolute inset-0 bg-slate-900/50"></div>
+      <div class="relative bg-white rounded-2xl shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto">
+        <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between sticky top-0 bg-white"><div><h3 class="font-bold text-slate-800 text-lg num">{{ invoice.id }}</h3><div class="text-[12px] text-slate-400">{{ invoice.periodo }}</div></div><button onClick="{{ closeModal }}" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-400"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12" stroke-linecap="round"/></svg></button></div>
+        <div class="p-6 space-y-5">
+          <div class="flex items-start justify-between">
+            <div><div class="text-[12px] text-slate-400">Cliente</div><div class="font-bold text-slate-800">{{ invoice.cliente }}</div><div class="text-[12px] text-slate-500">{{ invoice.docTipo }} {{ invoice.doc }} · {{ invoice.zona }} E{{ invoice.estrato }}</div></div>
+            <span class="{{ invoice.badge }}">{{ invoice.estado }}</span>
+          </div>
+
+          <div class="rounded-xl border border-slate-200 overflow-hidden">
+            <div class="grid grid-cols-3 divide-x divide-slate-100 text-center">
+              <div class="p-3"><div class="text-[11px] text-slate-400">Lect. anterior</div><div class="font-bold text-slate-700 num">{{ invoice.lecturaAnt }}</div></div>
+              <div class="p-3"><div class="text-[11px] text-slate-400">Lect. actual</div><div class="font-bold text-slate-700 num">{{ invoice.lecturaAct }}</div></div>
+              <div class="p-3 bg-blue-50/50"><div class="text-[11px] text-slate-400">Consumo</div><div class="font-bold text-[#1d4e89] num">{{ invoice.consumo }} m³</div></div>
+            </div>
+          </div>
+
+          <div>
+            <div class="text-[12px] font-bold text-slate-400 uppercase tracking-wide mb-2">Desglose por tramos</div>
+            <div class="space-y-1.5 text-sm">
+              <div class="flex items-center justify-between py-1.5"><span class="flex items-center gap-2 text-slate-600"><span class="h-2.5 w-2.5 rounded-full bg-sky-500"></span>Cargo fijo mensual</span><span class="font-medium text-slate-700 num">{{ invoice.cargoFijo }}</span></div>
+              <div class="flex items-center justify-between py-1.5"><span class="flex items-center gap-2 text-slate-600"><span class="h-2.5 w-2.5 rounded-full bg-sky-500"></span>Básico <span class="text-slate-400 num">({{ invoice.mB }} m³ × {{ invoice.pB }})</span></span><span class="font-medium text-slate-700 num">{{ invoice.costoB }}</span></div>
+              <div class="flex items-center justify-between py-1.5"><span class="flex items-center gap-2 text-slate-600"><span class="h-2.5 w-2.5 rounded-full bg-indigo-500"></span>Complementario <span class="text-slate-400 num">({{ invoice.mC }} m³ × {{ invoice.pC }})</span></span><span class="font-medium text-slate-700 num">{{ invoice.costoC }}</span></div>
+              <div class="flex items-center justify-between py-1.5"><span class="flex items-center gap-2 text-slate-600"><span class="h-2.5 w-2.5 rounded-full bg-rose-500"></span>Suntuario <span class="text-slate-400 num">({{ invoice.mS }} m³ × {{ invoice.pS }})</span></span><span class="font-medium text-slate-700 num">{{ invoice.costoS }}</span></div>
+              <div class="flex items-center justify-between py-2 border-t border-slate-100 mt-1"><span class="text-slate-500 font-semibold">Subtotal</span><span class="font-semibold text-slate-800 num">{{ invoice.suma }}</span></div>
+              <sc-if value="{{ invoice.subsidio }}" hint-placeholder-val="">
+                <div class="flex items-center justify-between py-1.5"><span class="text-teal-600 font-medium">Descuento subsidio (−70%)</span><span class="font-medium text-teal-600 num">− {{ invoice.descuento }}</span></div>
+                <div class="flex items-center justify-between py-1.5"><span class="text-slate-500">Subtotal con descuento</span><span class="font-medium text-slate-700 num">{{ invoice.subtotalDesc }}</span></div>
+              </sc-if>
+              <div class="flex items-center justify-between py-1.5"><span class="text-slate-600">Deuda anterior</span><span class="font-medium text-slate-700 num">{{ invoice.deudaAnterior }}</span></div>
+            </div>
+          </div>
+
+          <div class="rounded-xl bg-[#0f2a47] text-white px-5 py-4 flex items-center justify-between">
+            <div><div class="text-[12px] text-white/60">Total a pagar</div><div class="text-[11px] text-white/50">Vence {{ invoice.vence }}</div></div>
+            <div class="text-2xl font-extrabold num">{{ invoice.total }}</div>
+          </div>
+          <sc-if value="{{ invoice.saldoVisible }}" hint-placeholder-val="">
+            <div class="text-[12px] text-slate-500 flex items-center justify-between border-t border-slate-100 pt-3"><span>Pagado a la fecha: <b class="text-slate-700 num">{{ invoice.pagado }}</b></span><span>Saldo pendiente: <b class="text-rose-600 num">{{ invoice.saldo }}</b></span></div>
+          </sc-if>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
+  <!-- Pago -->
+  <sc-if value="{{ mPago }}" hint-placeholder-val="">
+    <div class="fixed inset-0 z-50 flex items-center justify-center p-4"><div onClick="{{ closeModal }}" class="absolute inset-0 bg-slate-900/50"></div>
+      <div class="relative bg-white rounded-2xl shadow-2xl w-full max-w-md">
+        <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between"><h3 class="font-bold text-slate-800 text-lg">{{ modalTitle }}</h3><button onClick="{{ closeModal }}" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-400"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12" stroke-linecap="round"/></svg></button></div>
+        <form ref="{{ formRef }}" onSubmit="{{ savePago }}" class="p-6 space-y-4">
+          <div><label class="block text-[13px] font-semibold text-slate-600 mb-1.5">Factura</label><select name="facturaId" defaultValue="{{ mform.facturaId }}" class="w-full h-10 px-3 rounded-lg border border-slate-300 text-sm bg-white outline-none focus:border-[#1d4e89]"><sc-for list="{{ facturasOpts }}" as="o" hint-placeholder-count="4"><option value="{{ o.id }}">{{ o.label }}</option></sc-for></select></div>
+          <div class="grid grid-cols-2 gap-4">
+            <div><label class="block text-[13px] font-semibold text-slate-600 mb-1.5">Valor</label><div class="relative"><span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm">$</span><input name="valor" type="number" defaultValue="{{ mform.valor }}" required class="w-full h-10 pl-7 pr-3 rounded-lg border border-slate-300 text-sm num outline-none focus:border-[#1d4e89]"/></div></div>
+            <div><label class="block text-[13px] font-semibold text-slate-600 mb-1.5">Tipo</label><select name="tipo" defaultValue="{{ mform.tipo }}" class="w-full h-10 px-3 rounded-lg border border-slate-300 text-sm bg-white outline-none focus:border-[#1d4e89]"><option>Total</option><option>Parcial</option></select></div>
+          </div>
+          <div><label class="block text-[13px] font-semibold text-slate-600 mb-1.5">Método de pago</label><select name="metodo" defaultValue="{{ mform.metodo }}" class="w-full h-10 px-3 rounded-lg border border-slate-300 text-sm bg-white outline-none focus:border-[#1d4e89]"><option>Efectivo</option><option>Transferencia</option><option>PSE</option><option>Tarjeta</option></select></div>
+          <div class="text-[12px] text-slate-400">Si el pago es parcial, el saldo restante quedará como deuda anterior en la siguiente factura del cliente.</div>
+          <div class="flex items-center justify-end gap-3 pt-2"><button type="button" onClick="{{ closeModal }}" class="h-10 px-4 rounded-lg border border-slate-300 text-slate-600 font-semibold text-sm hover:bg-slate-50">Cancelar</button><button type="submit" class="h-10 px-5 rounded-lg bg-[#1d4e89] hover:bg-[#12395c] text-white font-semibold text-sm">Guardar pago</button></div>
+        </form>
+      </div>
+    </div>
+  </sc-if>
+
+  <!-- Anular pago -->
+  <sc-if value="{{ mAnular }}" hint-placeholder-val="">
+    <div class="fixed inset-0 z-50 flex items-center justify-center p-4"><div onClick="{{ closeModal }}" class="absolute inset-0 bg-slate-900/50"></div>
+      <div class="relative bg-white rounded-2xl shadow-2xl w-full max-w-md">
+        <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between"><h3 class="font-bold text-slate-800 text-lg">Anular pago {{ mform.id }}</h3><button onClick="{{ closeModal }}" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-400"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12" stroke-linecap="round"/></svg></button></div>
+        <form ref="{{ formRef }}" onSubmit="{{ confirmAnular }}" class="p-6 space-y-4">
+          <div class="text-[13px] text-slate-500">Va a anular el pago de <b class="text-slate-700 num">{{ mform.valor }}</b> del cliente {{ mform.cliente }}. Esta acción requiere justificación.</div>
+          <div><label class="block text-[13px] font-semibold text-slate-600 mb-1.5">Justificación</label><textarea name="justificacion" required rows="3" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm outline-none focus:border-[#1d4e89]" placeholder="Motivo de la anulación…"></textarea></div>
+          <div class="flex items-center justify-end gap-3 pt-2"><button type="button" onClick="{{ closeModal }}" class="h-10 px-4 rounded-lg border border-slate-300 text-slate-600 font-semibold text-sm hover:bg-slate-50">Cancelar</button><button type="submit" class="h-10 px-5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-semibold text-sm">Anular pago</button></div>
+        </form>
+      </div>
+    </div>
+  </sc-if>
+
+  <!-- Usuario -->
+  <sc-if value="{{ mUsuario }}" hint-placeholder-val="">
+    <div class="fixed inset-0 z-50 flex items-center justify-center p-4"><div onClick="{{ closeModal }}" class="absolute inset-0 bg-slate-900/50"></div>
+      <div class="relative bg-white rounded-2xl shadow-2xl w-full max-w-md">
+        <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between"><h3 class="font-bold text-slate-800 text-lg">{{ modalTitle }}</h3><button onClick="{{ closeModal }}" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-400"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12" stroke-linecap="round"/></svg></button></div>
+        <form ref="{{ formRef }}" onSubmit="{{ saveUsuario }}" class="p-6 space-y-4">
+          <div><label class="block text-[13px] font-semibold text-slate-600 mb-1.5">Nombre</label><input name="nombre" defaultValue="{{ mform.nombre }}" required class="w-full h-10 px-3 rounded-lg border border-slate-300 text-sm outline-none focus:border-[#1d4e89]"/></div>
+          <div><label class="block text-[13px] font-semibold text-slate-600 mb-1.5">Correo</label><input name="email" defaultValue="{{ mform.email }}" required class="w-full h-10 px-3 rounded-lg border border-slate-300 text-sm outline-none focus:border-[#1d4e89]"/></div>
+          <div class="grid grid-cols-2 gap-4">
+            <div><label class="block text-[13px] font-semibold text-slate-600 mb-1.5">Rol</label><select name="rol" defaultValue="{{ mform.rol }}" class="w-full h-10 px-3 rounded-lg border border-slate-300 text-sm bg-white outline-none focus:border-[#1d4e89]"><option>Administrador</option><option>Facturador</option></select></div>
+            <div><label class="block text-[13px] font-semibold text-slate-600 mb-1.5">Estado</label><select name="estado" defaultValue="{{ mform.estado }}" class="w-full h-10 px-3 rounded-lg border border-slate-300 text-sm bg-white outline-none focus:border-[#1d4e89]"><option>Activo</option><option>Inactivo</option></select></div>
+          </div>
+          <div class="flex items-center justify-end gap-3 pt-2"><button type="button" onClick="{{ closeModal }}" class="h-10 px-4 rounded-lg border border-slate-300 text-slate-600 font-semibold text-sm hover:bg-slate-50">Cancelar</button><button type="submit" class="h-10 px-5 rounded-lg bg-[#1d4e89] hover:bg-[#12395c] text-white font-semibold text-sm">Guardar</button></div>
+        </form>
+      </div>
+    </div>
+  </sc-if>
+
+  <!-- Toast -->
+  <sc-if value="{{ toast }}" hint-placeholder-val="">
+    <div class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[60] bg-slate-900 text-white text-sm font-medium px-4 py-2.5 rounded-lg shadow-xl flex items-center gap-2"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#4ade80" stroke-width="2.4"><path d="M20 6 9 17l-5-5" stroke-linecap="round" stroke-linejoin="round"/></svg>{{ toast }}</div>
+  </sc-if>
+  </sc-if>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;sidebarTheme&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;Navy&quot;,&quot;Slate&quot;,&quot;Blue&quot;],&quot;default&quot;:&quot;Navy&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Apariencia&quot;},&quot;startRole&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;Administrador&quot;,&quot;Facturador&quot;],&quot;default&quot;:&quot;Administrador&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Demo&quot;}}">
+class Component extends DCLogic {
+  constructor(props){
+    super(props);
+    this.loginRef = React.createRef();
+    this.formRef = React.createRef();
+    this.cfgRef = React.createRef();
+    this.today = '2026-07-06';
+    this.cfg = { cargoFijo:12500, subsidioPct:70, limBasico:15, limComplementario:30, precioBasico:1800, precioComplementario:3200, precioSuntuario:5400 };
+    this.clientes = [
+      {id:1, nombre:'María Gómez Ríos', docTipo:'CC', doc:'43.128.907', direccion:'Cra 12 #4-33', tel:'310 445 2210', zona:'Urbano', estrato:3, subsidio:false, estado:'Activo'},
+      {id:2, nombre:'Comercial El Progreso SAS', docTipo:'NIT', doc:'900.451.223', direccion:'Cll 8 #10-15', tel:'604 882 1120', zona:'Urbano', estrato:4, subsidio:false, estado:'Activo'},
+      {id:3, nombre:'Juan Pérez Loaiza', docTipo:'CC', doc:'71.223.556', direccion:'Vereda La Palma, km 4', tel:'312 778 9004', zona:'Rural', estrato:2, subsidio:true, estado:'Activo'},
+      {id:4, nombre:'Ana Martínez Cruz', docTipo:'CC', doc:'52.998.104', direccion:'Cll 30 #14-08', tel:'320 114 5567', zona:'Urbano', estrato:1, subsidio:true, estado:'Inactivo'},
+      {id:5, nombre:'Panadería La Espiga', docTipo:'NIT', doc:'901.334.550', direccion:'Cra 7 #18-40', tel:'604 771 3390', zona:'Urbano', estrato:4, subsidio:false, estado:'Activo'},
+      {id:6, nombre:'Carlos Rodríguez Peña', docTipo:'CC', doc:'80.145.667', direccion:'Vereda El Roble, sector 2', tel:'315 660 2231', zona:'Rural', estrato:3, subsidio:true, estado:'Activo'},
+      {id:7, nombre:'Lucía Fernández Osorio', docTipo:'CC', doc:'39.887.221', direccion:'Cll 22 #9-51', tel:'318 220 7745', zona:'Urbano', estrato:2, subsidio:true, estado:'Activo'},
+      {id:8, nombre:'Hotel Vista Río', docTipo:'NIT', doc:'900.778.451', direccion:'Av. del Río #2-100', tel:'604 990 1180', zona:'Urbano', estrato:6, subsidio:false, estado:'Activo'},
+    ];
+    this.medidores = [
+      {id:1, serie:'18-026531', tipo:'Convencional', clienteId:1, ubicacion:'Frente, muro exterior', estado:'Activo', ant:1240, act:1258},
+      {id:2, serie:'18-031204', tipo:'Convencional', clienteId:2, ubicacion:'Patio de servicios', estado:'Activo', ant:4200, act:4285},
+      {id:3, serie:'19-004417', tipo:'Convencional', clienteId:3, ubicacion:'Caja andén', estado:'Activo', ant:880, act:892},
+      {id:4, serie:'17-088120', tipo:'Convencional', clienteId:4, ubicacion:'Antejardín', estado:'En revisión', ant:610, act:610},
+      {id:5, serie:'20-115902', tipo:'Volumétrico', clienteId:5, ubicacion:'Bodega trasera', estado:'Activo', ant:2100, act:2156},
+      {id:6, serie:'18-052330', tipo:'Convencional', clienteId:6, ubicacion:'Poste acceso finca', estado:'Dañado', ant:640, act:655},
+      {id:7, serie:'19-077841', tipo:'Convencional', clienteId:7, ubicacion:'Caja andén', estado:'Activo', ant:1510, act:1532},
+      {id:8, serie:'21-009975', tipo:'Ultrasónico', clienteId:8, ubicacion:'Cuarto de bombas', estado:'Activo', ant:9800, act:9990},
+    ];
+    this.periodos = [
+      {id:1, nombre:'Enero-Junio 2026', inicio:'2026-01-01', fin:'2026-06-30', estado:'Cerrado'},
+      {id:2, nombre:'Julio-Diciembre 2026', inicio:'2026-07-01', fin:'2026-12-31', estado:'Abierto'},
+    ];
+    // facturas: raw. deudaAnterior en pesos. vence fecha limite.
+    this.facturas = [
+      {id:'FAC-2026-06-003', clienteId:3, periodo:'Enero-Junio 2026', lecturaAnt:868, lecturaAct:880, deudaAnterior:0, vence:'2026-06-25'},
+      {id:'FAC-2026-06-007', clienteId:7, periodo:'Enero-Junio 2026', lecturaAnt:1488, lecturaAct:1510, deudaAnterior:0, vence:'2026-06-25'},
+      {id:'FAC-2026-06-006', clienteId:6, periodo:'Enero-Junio 2026', lecturaAnt:628, lecturaAct:640, deudaAnterior:0, vence:'2026-06-25'},
+      {id:'FAC-2026-07-001', clienteId:1, periodo:'Julio-Diciembre 2026', lecturaAnt:1240, lecturaAct:1258, deudaAnterior:0, vence:'2026-07-25'},
+      {id:'FAC-2026-07-002', clienteId:2, periodo:'Julio-Diciembre 2026', lecturaAnt:4200, lecturaAct:4285, deudaAnterior:0, vence:'2026-07-25'},
+      {id:'FAC-2026-07-003', clienteId:3, periodo:'Julio-Diciembre 2026', lecturaAnt:880, lecturaAct:892, deudaAnterior:0, vence:'2026-07-25'},
+      {id:'FAC-2026-07-005', clienteId:5, periodo:'Julio-Diciembre 2026', lecturaAnt:2100, lecturaAct:2156, deudaAnterior:0, vence:'2026-07-25'},
+      {id:'FAC-2026-07-007', clienteId:7, periodo:'Julio-Diciembre 2026', lecturaAnt:1510, lecturaAct:1532, deudaAnterior:34100, vence:'2026-07-25'},
+      {id:'FAC-2026-07-008', clienteId:8, periodo:'Julio-Diciembre 2026', lecturaAnt:9800, lecturaAct:9990, deudaAnterior:0, vence:'2026-07-25'},
+    ];
+    this.pagos = [
+      {id:'REC-0031', facturaId:'FAC-2026-07-003', clienteId:3, fecha:'2026-07-03', valor:10230, tipo:'Total', metodo:'Transferencia', estado:'Aplicado', justificacion:''},
+      {id:'REC-0032', facturaId:'FAC-2026-07-005', clienteId:5, fecha:'2026-07-05', valor:187700, tipo:'Total', metodo:'PSE', estado:'Aplicado', justificacion:''},
+      {id:'REC-0033', facturaId:'FAC-2026-07-002', clienteId:2, fecha:'2026-07-04', valor:150000, tipo:'Parcial', metodo:'Transferencia', estado:'Aplicado', justificacion:''},
+      {id:'REC-0028', facturaId:'FAC-2026-06-006', clienteId:6, fecha:'2026-06-20', valor:20000, tipo:'Parcial', metodo:'Efectivo', estado:'Aplicado', justificacion:''},
+      {id:'REC-0030', facturaId:'FAC-2026-07-001', clienteId:1, fecha:'2026-07-02', valor:49100, tipo:'Total', metodo:'Efectivo', estado:'Anulado', justificacion:'Pago duplicado por error de caja'},
+    ];
+    this.usuarios = [
+      {id:1, nombre:'Sandra Ospina', email:'sospina@aguasdelvalle.co', rol:'Administrador', estado:'Activo', ultimo:'2026-07-06 08:12'},
+      {id:2, nombre:'Diego Ramírez', email:'dramirez@aguasdelvalle.co', rol:'Facturador', estado:'Activo', ultimo:'2026-07-05 16:40'},
+      {id:3, nombre:'Paula Restrepo', email:'prestrepo@aguasdelvalle.co', rol:'Facturador', estado:'Activo', ultimo:'2026-07-04 09:03'},
+      {id:4, nombre:'Andrés Villa', email:'avilla@aguasdelvalle.co', rol:'Administrador', estado:'Inactivo', ultimo:'2026-05-28 11:20'},
+    ];
+    this.audit = [
+      {fecha:'2026-07-06 08:15', usuario:'Sandra Ospina', modulo:'Configuración', accion:'Actualizó precio tramo suntuario'},
+      {fecha:'2026-07-05 16:42', usuario:'Diego Ramírez', modulo:'Pagos', accion:'Registró pago REC-0032'},
+      {fecha:'2026-07-04 10:05', usuario:'Sandra Ospina', modulo:'Periodos', accion:'Cerró periodo Enero-Junio 2026'},
+      {fecha:'2026-07-02 14:20', usuario:'Diego Ramírez', modulo:'Clientes', accion:'Editó cliente Hotel Vista Río'},
+      {fecha:'2026-06-30 09:30', usuario:'Sandra Ospina', modulo:'Pagos', accion:'Anuló pago REC-0030'},
+    ];
+    this._cid = 100; this._mid = 100; this._pid = 40; this._uid = 100; this._peid = 100; this._fnum = 10;
+    this.state = {
+      authed:false, showReset:false, loginErr:'',
+      role: (props.startRole === 'Facturador' ? 'facturador' : 'admin'),
+      view:'dash', sidebarOpen:false, modal:null, editId:null, anularId:null, cerrarId:null, toast:'',
+      qCliente:'', fEstadoCliente:'todos', qMedidor:'', fFactura:'todas', qFactura:'',
+      page:{ clientes:1, medidores:1, facturas:1, pagos:1, usuarios:1, audit:1 },
+    };
+  }
+
+  // ---------- helpers ----------
+  cop(n){ return '$' + Math.round(n||0).toLocaleString('es-CO'); }
+  initials(name){ return (name||'').split(' ').filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase(); }
+  autoSubsidio(zona, estrato){ return zona==='Rural' || Number(estrato)<=2; }
+
+  calc(cli, lecturaAnt, lecturaAct, deudaAnterior){
+    const c = this.cfg;
+    const consumo = Math.max(0, (lecturaAct||0) - (lecturaAnt||0));
+    const mB = Math.min(consumo, c.limBasico);
+    const mC = Math.min(Math.max(consumo - c.limBasico, 0), Math.max(c.limComplementario - c.limBasico, 0));
+    const mS = Math.max(consumo - c.limComplementario, 0);
+    const costoB = mB * c.precioBasico, costoC = mC * c.precioComplementario, costoS = mS * c.precioSuntuario;
+    const suma = c.cargoFijo + costoB + costoC + costoS;
+    const subsidio = !!(cli && cli.subsidio);
+    const descuento = subsidio ? Math.round(suma * c.subsidioPct / 100) : 0;
+    const subtotalDesc = suma - descuento;
+    const total = subtotalDesc + (deudaAnterior||0);
+    return { consumo, mB, mC, mS, costoB, costoC, costoS, cargoFijo:c.cargoFijo, suma, subsidio, descuento, subtotalDesc, deudaAnterior:deudaAnterior||0, total };
+  }
+  pagadoDe(facturaId){ return this.pagos.filter(p=>p.facturaId===facturaId && p.estado==='Aplicado').reduce((s,p)=>s+p.valor,0); }
+  estadoFactura(f){
+    const cli = this.clientes.find(c=>c.id===f.clienteId);
+    const total = this.calc(cli, f.lecturaAnt, f.lecturaAct, f.deudaAnterior).total;
+    const pagado = this.pagadoDe(f.id);
+    if(pagado >= total) return 'Pagada';
+    if(this.today > f.vence) return 'Vencida';
+    return 'Pendiente';
+  }
+  cliBadge(e){ return e==='Activo' ? 'inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 ring-1 ring-emerald-600/20' : 'inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-500 ring-1 ring-slate-400/20'; }
+  medBadge(e){ if(e==='Activo') return 'inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 ring-1 ring-emerald-600/20'; if(e==='Dañado') return 'inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-rose-50 text-rose-700 ring-1 ring-rose-600/20'; return 'inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-700 ring-1 ring-amber-600/20'; }
+  facBadge(e){ if(e==='Pagada') return 'inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 ring-1 ring-emerald-600/20'; if(e==='Vencida') return 'inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-rose-50 text-rose-700 ring-1 ring-rose-600/20'; return 'inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-700 ring-1 ring-amber-600/20'; }
+  pagoBadge(e){ return e==='Aplicado' ? 'inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 ring-1 ring-emerald-600/20' : 'inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-rose-50 text-rose-700 ring-1 ring-rose-600/20'; }
+  perBadge(e){ return e==='Abierto' ? 'inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-blue-50 text-blue-700 ring-1 ring-blue-600/20' : 'inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-500 ring-1 ring-slate-400/20'; }
+  subBadge(s){ return s ? 'inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-teal-50 text-teal-700 ring-1 ring-teal-600/20' : 'inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-500 ring-1 ring-slate-400/20'; }
+  zonaBadge(z){ return z==='Rural' ? 'inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-lime-50 text-lime-700 ring-1 ring-lime-600/20' : 'inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-sky-50 text-sky-700 ring-1 ring-sky-600/20'; }
+  rolBadge(r){ return r==='Administrador' ? 'inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-50 text-indigo-700 ring-1 ring-indigo-600/20' : 'inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-600 ring-1 ring-slate-400/20'; }
+  vencidasDe(clienteId){ return this.facturas.filter(f=>f.clienteId===clienteId && this.estadoFactura(f)==='Vencida').length; }
+  saldoCliente(clienteId){ return this.facturas.filter(f=>f.clienteId===clienteId && this.estadoFactura(f)==='Vencida').reduce((s,f)=>{ const cli=this.clientes.find(c=>c.id===f.clienteId); const total=this.calc(cli,f.lecturaAnt,f.lecturaAct,f.deudaAnterior).total; return s + (total - this.pagadoDe(f.id)); },0); }
+
+  toastMsg(m){ this.setState({toast:m}); clearTimeout(this._t); this._t=setTimeout(()=>this.setState({toast:''}),2400); }
+  goPage(key,n){ this.setState(s=>({ page:{...s.page, [key]: Math.max(1,n)} })); }
+
+  // ---------- auth ----------
+  doLogin = (e)=>{ e.preventDefault(); const el=this.loginRef.current; const u=el.usuario.value.trim(); const p=el.clave.value.trim(); if(!u||!p){ this.setState({loginErr:'Ingrese usuario y contraseña.'}); return; } this.setState({authed:true, loginErr:'', view:'dash'}); };
+  doReset = (e)=>{ e.preventDefault(); this.setState({showReset:false}); this.toastMsg('Enlace de recuperación enviado'); };
+  goReset = (e)=>{ e.preventDefault(); this.setState({showReset:true, loginErr:''}); };
+  goLogin = ()=> this.setState({showReset:false});
+  doLogout = ()=> this.setState({authed:false});
+
+  // ---------- nav ----------
+  setAdmin = ()=> this.setState({role:'admin'});
+  setFacturador = ()=> this.setState({role:'facturador', view:(['dash','facturacion','pagos'].includes(this.state.view)?this.state.view:'dash')});
+  goDash = ()=> this.setState({view:'dash', sidebarOpen:false});
+  goClientes = ()=> this.setState({view:'clientes', sidebarOpen:false});
+  goMedidores = ()=> this.setState({view:'medidores', sidebarOpen:false});
+  goPeriodos = ()=> this.setState({view:'periodos', sidebarOpen:false});
+  goFacturacion = (e)=>{ if(e&&e.preventDefault)e.preventDefault(); this.setState({view:'facturacion', sidebarOpen:false}); };
+  goPagos = (e)=>{ if(e&&e.preventDefault)e.preventDefault(); this.setState({view:'pagos', sidebarOpen:false}); };
+  goAdmin = ()=> this.setState({view:'admin', sidebarOpen:false});
+  toggleSidebar = ()=> this.setState({sidebarOpen:!this.state.sidebarOpen});
+  closeSidebar = ()=> this.setState({sidebarOpen:false});
+  closeModal = ()=> this.setState({modal:null, editId:null, anularId:null, cerrarId:null});
+
+  // ---------- clientes ----------
+  newCliente = ()=> this.setState({modal:'cliente', editId:null});
+  editCliente(id){ this.setState({modal:'cliente', editId:id}); }
+  verCliente(id){ this.setState({modal:'detalle', editId:id}); }
+  delCliente(id){ this.clientes = this.clientes.filter(c=>c.id!==id); this.toastMsg('Cliente eliminado'); this.forceUpdate(); }
+  saveCliente = (e)=>{ e.preventDefault(); const f=this.formRef.current.elements; const data={ nombre:f.nombre.value, docTipo:f.docTipo.value, doc:f.doc.value, direccion:f.direccion.value, tel:f.tel.value, zona:f.zona.value, estrato:Number(f.estrato.value), subsidio:f.subsidio.checked, estado:'Activo' };
+    if(this.state.editId){ const c=this.clientes.find(x=>x.id===this.state.editId); Object.assign(c,data,{estado:c.estado}); this.toastMsg('Cliente actualizado'); }
+    else { data.id=++this._cid; this.clientes.push(data); this.toastMsg('Cliente creado'); }
+    this.closeModal();
+  };
+
+  // ---------- medidores ----------
+  newMedidor = ()=> this.setState({modal:'medidor', editId:null});
+  editMedidor(id){ this.setState({modal:'medidor', editId:id}); }
+  delMedidor(id){ this.medidores = this.medidores.filter(m=>m.id!==id); this.toastMsg('Medidor eliminado'); this.forceUpdate(); }
+  lecturaMedidor(id){ this.setState({modal:'lectura', editId:id}); }
+  saveMedidor = (e)=>{ e.preventDefault(); const f=this.formRef.current.elements; const data={ serie:f.serie.value, tipo:f.tipo.value||'Convencional', clienteId:Number(f.clienteId.value), ubicacion:f.ubicacion.value, estado:f.estado.value };
+    if(this.state.editId){ const m=this.medidores.find(x=>x.id===this.state.editId); Object.assign(m,data); this.toastMsg('Medidor actualizado'); }
+    else { data.id=++this._mid; data.ant=0; data.act=0; this.medidores.push(data); this.toastMsg('Medidor creado'); }
+    this.closeModal();
+  };
+  saveLectura = (e)=>{ e.preventDefault(); const f=this.formRef.current.elements; const m=this.medidores.find(x=>x.id===this.state.editId); const nueva=Number(f.lecturaActual.value); const consumo=Math.max(0,nueva-m.act); m.ant=m.act; m.act=nueva; this.toastMsg('Lectura registrada · consumo '+consumo+' m³'); this.closeModal(); };
+
+  // ---------- periodos ----------
+  tryAbrirPeriodo = ()=>{ if(this.periodos.some(p=>p.estado==='Abierto')){ this.toastMsg('Ya existe un periodo abierto'); return; } this.setState({modal:'periodo'}); };
+  savePeriodo = (e)=>{ e.preventDefault(); const f=this.formRef.current.elements; this.periodos.push({id:++this._peid, nombre:f.nombre.value, inicio:f.inicio.value, fin:f.fin.value, estado:'Abierto'}); this.toastMsg('Periodo abierto'); this.closeModal(); };
+  cerrarPeriodo(id){ const per=this.periodos.find(p=>p.id===id); per.estado='Cerrado';
+    // generar facturas de clientes activos que no tengan factura en este periodo
+    this.clientes.filter(c=>c.estado==='Activo').forEach(c=>{ const ya=this.facturas.some(f=>f.clienteId===c.id && f.periodo===per.nombre); if(!ya){ const med=this.medidores.find(m=>m.clienteId===c.id); const ant=med?med.ant:0, act=med?med.act:ant; const num=String(++this._fnum).padStart(3,'0'); this.facturas.push({id:'FAC-2026-'+num, clienteId:c.id, periodo:per.nombre, lecturaAnt:ant, lecturaAct:act, deudaAnterior:this.saldoCliente(c.id), vence:'2026-07-25'}); } });
+    this.setState({modal:'resumen', cerrarId:id}); this.toastMsg('Periodo cerrado y facturas generadas'); }
+
+  // ---------- facturacion ----------
+  generarFacturasPeriodo = ()=>{ const per=this.periodos.find(p=>p.estado==='Abierto'); if(!per){ this.toastMsg('No hay periodo abierto'); return; } let n=0; this.clientes.filter(c=>c.estado==='Activo').forEach(c=>{ const ya=this.facturas.some(f=>f.clienteId===c.id && f.periodo===per.nombre); if(!ya){ const med=this.medidores.find(m=>m.clienteId===c.id); const ant=med?med.ant:0, act=med?med.act:ant; const num=String(++this._fnum).padStart(3,'0'); this.facturas.push({id:'FAC-2026-'+num, clienteId:c.id, periodo:per.nombre, lecturaAnt:ant, lecturaAct:act, deudaAnterior:this.saldoCliente(c.id), vence:'2026-07-25'}); n++; } }); this.toastMsg(n?('Generadas '+n+' facturas del periodo'):'Todos los clientes activos ya tienen factura en este periodo'); this.forceUpdate(); };
+  setFTodas=()=>this.setState(s=>({fFactura:'todas', page:{...s.page,facturas:1}})); setFPagada=()=>this.setState(s=>({fFactura:'Pagada', page:{...s.page,facturas:1}})); setFPendiente=()=>this.setState(s=>({fFactura:'Pendiente', page:{...s.page,facturas:1}})); setFVencida=()=>this.setState(s=>({fFactura:'Vencida', page:{...s.page,facturas:1}}));
+  verFactura(id){ this.setState({modal:'invoice', editId:id}); }
+
+  // ---------- pagos ----------
+  newPago = ()=> this.setState({modal:'pago', editId:null});
+  editPago(id){ this.setState({modal:'pago', editId:id}); }
+  anularPago(id){ this.setState({modal:'anular', anularId:id}); }
+  savePago = (e)=>{ e.preventDefault(); const f=this.formRef.current.elements; const fac=this.facturas.find(x=>x.id===f.facturaId.value); const data={ facturaId:f.facturaId.value, clienteId:fac?fac.clienteId:0, valor:Number(f.valor.value), tipo:f.tipo.value, metodo:f.metodo.value, estado:'Aplicado', fecha:this.today, justificacion:'' };
+    if(this.state.editId){ const p=this.pagos.find(x=>x.id===this.state.editId); Object.assign(p,data,{id:p.id, fecha:p.fecha}); this.toastMsg('Pago actualizado'); }
+    else { data.id='REC-'+String(++this._pid).padStart(4,'0'); this.pagos.unshift(data); this.toastMsg('Pago registrado'); }
+    this.closeModal();
+  };
+  confirmAnular = (e)=>{ e.preventDefault(); const f=this.formRef.current.elements; const p=this.pagos.find(x=>x.id===this.state.anularId); p.estado='Anulado'; p.justificacion=f.justificacion.value; this.toastMsg('Pago anulado'); this.closeModal(); };
+
+  // ---------- usuarios / config ----------
+  newUsuario = ()=> this.setState({modal:'usuario', editId:null});
+  editUsuario(id){ this.setState({modal:'usuario', editId:id}); }
+  toggleUsuario(id){ const u=this.usuarios.find(x=>x.id===id); u.estado = u.estado==='Activo'?'Inactivo':'Activo'; this.toastMsg('Estado de usuario actualizado'); this.forceUpdate(); }
+  saveUsuario = (e)=>{ e.preventDefault(); const f=this.formRef.current.elements; const data={ nombre:f.nombre.value, email:f.email.value, rol:f.rol.value, estado:f.estado.value };
+    if(this.state.editId){ const u=this.usuarios.find(x=>x.id===this.state.editId); Object.assign(u,data); this.toastMsg('Usuario actualizado'); }
+    else { data.id=++this._uid; data.ultimo='—'; this.usuarios.push(data); this.toastMsg('Usuario creado'); }
+    this.closeModal();
+  };
+  saveConfig = (e)=>{ e.preventDefault(); const f=this.cfgRef.current.elements; this.cfg={ cargoFijo:Number(f.cargo.value), subsidioPct:Number(f.subsidioPct.value), limBasico:Number(f.limBasico.value), limComplementario:Number(f.limComplementario.value), precioBasico:Number(f.precioBasico.value), precioComplementario:Number(f.precioComplementario.value), precioSuntuario:Number(f.precioSuntuario.value) }; this.toastMsg('Configuración guardada'); this.forceUpdate(); };
+
+  // ---------- render ----------
+  renderVals(){
+    const s = this.state;
+    const isAdmin = s.role==='admin';
+    const nav = (v)=> s.view===v
+      ? 'w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-semibold bg-white/15 text-white'
+      : 'w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-slate-300 hover:bg-white/5 hover:text-white transition-colors';
+    const roleBtn = (active)=> active ? 'px-2.5 py-1 rounded-md text-[12px] font-semibold bg-white text-[#1d4e89] shadow-sm' : 'px-2.5 py-1 rounded-md text-[12px] font-semibold text-slate-500 hover:text-slate-700';
+    const ff = (active)=> active ? 'px-3 py-1.5 rounded-md text-[13px] font-semibold bg-[#1d4e89] text-white' : 'px-3 py-1.5 rounded-md text-[13px] font-semibold text-slate-500 hover:text-slate-700';
+
+    const titles = { dash:['Panel general','Resumen operativo y de recaudo'], clientes:['Clientes','Gestión de suscriptores'], medidores:['Medidores','Contadores y lecturas'], periodos:['Periodos de facturación','Apertura y cierre de periodos'], facturacion:['Facturación','Facturas por cliente y periodo'], pagos:['Pagos','Recaudo total y parcial'], admin:['Administración','Tarifas, usuarios y auditoría'] };
+    const t = titles[s.view] || titles.dash;
+
+    const periodoAbierto = this.periodos.find(p=>p.estado==='Abierto');
+    const currentPeriodo = periodoAbierto ? periodoAbierto.nombre : 'Sin periodo abierto';
+
+    // pagination
+    const PS = 8;
+    const pgBtn = (dis)=> dis ? 'h-8 px-3 rounded-md border border-slate-200 text-slate-300 text-[12px] font-semibold cursor-not-allowed' : 'h-8 px-3 rounded-md border border-slate-300 text-slate-600 text-[12px] font-semibold hover:border-[#1d4e89] hover:text-[#1d4e89]';
+    const pager = (key, total, noun)=>{ const pages=Math.max(1,Math.ceil(total/PS)); const cur=Math.min(Math.max(1,s.page[key]),pages); const from=total?((cur-1)*PS+1):0; const to=Math.min(cur*PS,total); return { cur, from, to, label:(total?(from+'–'+to+' de '+total):'0')+' '+noun, page:cur+' / '+pages, prevDis:cur<=1, nextDis:cur>=pages, prevCls:pgBtn(cur<=1), nextCls:pgBtn(cur>=pages), multi:pages>1, prev:()=>this.goPage(key,cur-1), next:()=>this.goPage(key,cur+1) }; };
+
+    // clientes rows
+    const q = s.qCliente.toLowerCase();
+    const clientesFilt = this.clientes.filter(c=> (s.fEstadoCliente==='todos'||c.estado===s.fEstadoCliente) && (!q || (c.nombre+' '+c.doc+' '+c.direccion).toLowerCase().includes(q)) );
+    const cliPg = pager('clientes', clientesFilt.length, 'clientes');
+    const clientesRows = clientesFilt.slice((cliPg.cur-1)*PS, cliPg.cur*PS).map(c=>{ const med=this.medidores.find(m=>m.clienteId===c.id); const venc=this.vencidasDe(c.id); return { nombre:c.nombre, tel:c.tel, doc:c.doc, direccion:c.direccion, zona:c.zona, estrato:c.estrato, estado:c.estado, badge:this.cliBadge(c.estado), zonaBadge:this.zonaBadge(c.zona), subLabel:c.subsidio?'Sí':'No', subBadge:this.subBadge(c.subsidio), vencidas:venc, tieneMora:venc>0, medidor:med?med.serie:'—', onVer:()=>this.verCliente(c.id), onEdit:()=>this.editCliente(c.id), onDel:()=>this.delCliente(c.id) }; });
+
+    // medidores rows
+    const qm = s.qMedidor.toLowerCase();
+    const medidoresFilt = this.medidores.filter(m=>{ const cli=this.clientes.find(c=>c.id===m.clienteId); const cn=cli?cli.nombre:''; return !qm || (m.serie+' '+cn+' '+m.ubicacion).toLowerCase().includes(qm); });
+    const medPg = pager('medidores', medidoresFilt.length, 'medidores');
+    const medidoresRows = medidoresFilt.slice((medPg.cur-1)*PS, medPg.cur*PS).map(m=>{ const cli=this.clientes.find(c=>c.id===m.clienteId); return { serie:m.serie, tipo:m.tipo, cliente:cli?cli.nombre:'—', ubicacion:m.ubicacion, ant:m.ant, act:m.act, consumo:Math.max(0,m.act-m.ant), estado:m.estado, badge:this.medBadge(m.estado), onEdit:()=>this.editMedidor(m.id), onDel:()=>this.delMedidor(m.id), onLectura:()=>this.lecturaMedidor(m.id) }; });
+
+    // periodos rows
+    const periodosRows = this.periodos.map(p=>{ const facs=this.facturas.filter(f=>f.periodo===p.nombre); const total=facs.reduce((sum,f)=>{ const cli=this.clientes.find(c=>c.id===f.clienteId); return sum+this.calc(cli,f.lecturaAnt,f.lecturaAct,f.deudaAnterior).total; },0); return { label:p.nombre, inicio:p.inicio, fin:p.fin, clientes:facs.length, total:this.cop(total), estado:p.estado, badge:this.perBadge(p.estado), abierto:p.estado==='Abierto', cerrado:p.estado==='Cerrado', onCerrar:()=>this.cerrarPeriodo(p.id) }; });
+
+    // facturas rows
+    const facturasAll = this.facturas.map(f=>{ const cli=this.clientes.find(c=>c.id===f.clienteId); const cc=this.calc(cli,f.lecturaAnt,f.lecturaAct,f.deudaAnterior); const est=this.estadoFactura(f); return { raw:f, id:f.id, cliente:cli?cli.nombre:'—', periodo:f.periodo, consumo:cc.consumo, totalNum:cc.total, total:this.cop(cc.total), vence:f.vence, estado:est, badge:this.facBadge(est), subsidio:cc.subsidio, onVer:()=>this.verFactura(f.id) }; });
+    const qf = s.qFactura.toLowerCase().trim();
+    const facturasFilt = facturasAll.filter(f=>{ if(!(s.fFactura==='todas' || f.estado===s.fFactura)) return false; if(!qf) return true; const cli=this.clientes.find(c=>c.id===f.raw.clienteId); const med=this.medidores.find(m=>m.clienteId===f.raw.clienteId); const hay=[f.id, cli&&cli.nombre, cli&&cli.doc, med&&med.serie].filter(Boolean).join(' ').toLowerCase(); return hay.includes(qf); });
+    const facturasTotalSum = this.cop(facturasFilt.reduce((sum,f)=>sum+f.totalNum,0));
+    const facPg = pager('facturas', facturasFilt.length, 'facturas');
+    const facturasRows = facturasFilt.slice((facPg.cur-1)*PS, facPg.cur*PS);
+
+    // pagos rows
+    const pagosMap = (p)=>{ const cli=this.clientes.find(c=>c.id===p.clienteId); return { id:p.id, facturaId:p.facturaId, cliente:cli?cli.nombre:'—', fecha:p.fecha, metodo:p.metodo, tipo:p.tipo, valor:this.cop(p.valor), estado:p.estado, badge:this.pagoBadge(p.estado), anulado:p.estado==='Anulado', anularCls:(p.estado==='Anulado'?'p-1.5 rounded-md text-slate-200 cursor-not-allowed':'p-1.5 rounded-md text-slate-400 hover:text-rose-600 hover:bg-rose-50'), onEdit:()=>this.editPago(p.id), onAnular:()=>this.anularPago(p.id) }; };
+    const pagPg = pager('pagos', this.pagos.length, 'pagos');
+    const pagosRows = this.pagos.slice((pagPg.cur-1)*PS, pagPg.cur*PS).map(pagosMap);
+    const pagosAplicadosSum = this.cop(this.pagos.filter(p=>p.estado==='Aplicado').reduce((sum,p)=>sum+p.valor,0));
+    const pagosRecientes = this.pagos.slice(0,5).map(p=>{ const cli=this.clientes.find(c=>c.id===p.clienteId); return { id:p.id, cliente:cli?cli.nombre:'—', fecha:p.fecha, tipo:p.tipo, valor:this.cop(p.valor), estado:p.estado, badge:this.pagoBadge(p.estado) }; });
+
+    // usuarios / audit
+    const usuPg = pager('usuarios', this.usuarios.length, 'usuarios');
+    const usuariosRows = this.usuarios.slice((usuPg.cur-1)*PS, usuPg.cur*PS).map(u=>({ nombre:u.nombre, email:u.email, rol:u.rol, estado:u.estado, ultimo:u.ultimo, initials:this.initials(u.nombre), badge:this.cliBadge(u.estado), rolBadge:this.rolBadge(u.rol), onEdit:()=>this.editUsuario(u.id), onToggle:()=>this.toggleUsuario(u.id) }));
+    const audPg = pager('audit', this.audit.length, 'eventos');
+    const auditRows = this.audit.slice((audPg.cur-1)*PS, audPg.cur*PS).map(a=>({...a}));
+
+    // KPIs
+    const activos = this.clientes.filter(c=>c.estado==='Activo').length;
+    const subs = this.clientes.filter(c=>c.subsidio).length;
+    const factPeriodoNum = facturasAll.filter(f=>f.periodo===currentPeriodo).reduce((sum,f)=>sum+f.totalNum,0);
+    const pagosNum = this.pagos.filter(p=>p.estado==='Aplicado').reduce((sum,p)=>sum+p.valor,0);
+    const carteraNum = this.clientes.reduce((sum,c)=>sum+this.saldoCliente(c.id),0);
+    const facVencidas = facturasAll.filter(f=>f.estado==='Vencida').length;
+    const clientesMora = this.clientes.filter(c=>this.vencidasDe(c.id)>0).length;
+    const kpi = { clientes:activos, clientesTotal:this.clientes.length, subsidio:subs, subsidioPct:Math.round(subs/this.clientes.length*100)+'%', factPeriodo:this.cop(factPeriodoNum), pagos:this.cop(pagosNum), tasaRecaudo: factPeriodoNum?Math.round(pagosNum/(factPeriodoNum+carteraNum)*100)+'%':'0%', cartera:this.cop(carteraNum), facturasVencidas:facVencidas, clientesMora:clientesMora };
+
+    const carteraAlertas = this.clientes.filter(c=>this.vencidasDe(c.id)>0).map(c=>({ nombre:c.nombre, initials:this.initials(c.nombre), vencidas:this.vencidasDe(c.id), saldo:this.cop(this.saldoCliente(c.id)) }));
+
+    const bars = [ {label:'Feb',v:38},{label:'Mar',v:42},{label:'Abr',v:40},{label:'May',v:46},{label:'Jun',v:44},{label:'Jul',v:Math.max(20,Math.round(factPeriodoNum/1000000)) } ];
+    const maxB = Math.max(...bars.map(b=>b.v));
+    const barsOut = bars.map((b,i)=>({ label:b.label, val:'$'+b.v+'M', h:Math.round(b.v/maxB*100)+'%', color: i===bars.length-1 ? '#1d4e89' : '#94a7c4' }));
+
+    // donut / estado facturas
+    const cntPag=facturasAll.filter(f=>f.estado==='Pagada').length, cntPen=facturasAll.filter(f=>f.estado==='Pendiente').length, cntVen=facturasAll.filter(f=>f.estado==='Vencida').length;
+    const totF=facturasAll.length||1;
+    const donut=[ {label:'Pagadas',count:cntPag,pct:Math.round(cntPag/totF*100)+'%',color:'#10b981'}, {label:'Pendientes',count:cntPen,pct:Math.round(cntPen/totF*100)+'%',color:'#f59e0b'}, {label:'Vencidas',count:cntVen,pct:Math.round(cntVen/totF*100)+'%',color:'#f43f5e'} ];
+
+    // config example (32 m3 sin subsidio)
+    const ex=this.calc({subsidio:false},0,32,0);
+    const cfgExample=this.cop(ex.total);
+
+    // modal form prefill
+    let mform = {};
+    let modalTitle = '';
+    if(s.modal==='cliente'){ modalTitle = s.editId?'Editar cliente':'Nuevo cliente'; const c=this.clientes.find(x=>x.id===s.editId); mform = c ? {...c} : {docTipo:'CC', zona:'Urbano', estrato:3, subsidio:false}; }
+    if(s.modal==='medidor'){ modalTitle = s.editId?'Editar medidor':'Nuevo medidor'; const m=this.medidores.find(x=>x.id===s.editId); mform = m ? {...m} : {tipo:'Convencional', estado:'Activo', clienteId:(this.clientes[0]&&this.clientes[0].id)}; }
+    if(s.modal==='lectura'){ const m=this.medidores.find(x=>x.id===s.editId); const cli=m&&this.clientes.find(c=>c.id===m.clienteId); mform = m?{serie:m.serie, act:m.act, cliente:cli?cli.nombre:''}:{}; }
+    if(s.modal==='usuario'){ modalTitle = s.editId?'Editar usuario':'Nuevo usuario'; const u=this.usuarios.find(x=>x.id===s.editId); mform = u?{...u}:{rol:'Facturador', estado:'Activo'}; }
+    if(s.modal==='pago'){ modalTitle = s.editId?'Editar pago':'Registrar pago'; const p=this.pagos.find(x=>x.id===s.editId); mform = p?{...p}:{tipo:'Total', metodo:'Efectivo'}; }
+    if(s.modal==='anular'){ const p=this.pagos.find(x=>x.id===s.anularId); const cli=p&&this.clientes.find(c=>c.id===p.clienteId); mform = p?{id:p.id, valor:this.cop(p.valor), cliente:cli?cli.nombre:''}:{}; }
+
+    // options
+    const clientesOpts = this.clientes.map(c=>({id:c.id, nombre:c.nombre}));
+    const facturasOpts = facturasAll.filter(f=>f.estado!=='Pagada').map(f=>({id:f.id, label:f.id+' · '+f.cliente+' · '+f.total}));
+
+    // detalle drawer
+    let detalle = {consumos:[], pagos:[]};
+    if(s.modal==='detalle'){ const c=this.clientes.find(x=>x.id===s.editId); if(c){ const med=this.medidores.find(m=>m.clienteId===c.id); const consumos=this.facturas.filter(f=>f.clienteId===c.id).map(f=>{ const cc=this.calc(c,f.lecturaAnt,f.lecturaAct,f.deudaAnterior); const est=this.estadoFactura(f); return {periodo:f.periodo, consumo:cc.consumo, valor:this.cop(cc.total), estado:est, badge:this.facBadge(est)}; }); const pgs=this.pagos.filter(p=>p.clienteId===c.id).map(p=>({id:p.id, fecha:p.fecha, tipo:p.tipo, valor:this.cop(p.valor)})); detalle={ nombre:c.nombre, initials:this.initials(c.nombre), estado:c.estado, badge:this.cliBadge(c.estado), subLabel:c.subsidio?'Subsidiado':'Sin subsidio', subBadge:this.subBadge(c.subsidio), docTipo:c.docTipo, doc:c.doc, direccion:c.direccion, tel:c.tel, zona:c.zona, estrato:c.estrato, medidor:med?med.serie:'—', vencidas:this.vencidasDe(c.id), deuda:this.cop(this.saldoCliente(c.id)), consumos, pagos:pgs }; } }
+
+    // invoice
+    let invoice = {};
+    if(s.modal==='invoice'){ const f=this.facturas.find(x=>x.id===s.editId); if(f){ const cli=this.clientes.find(c=>c.id===f.clienteId); const cc=this.calc(cli,f.lecturaAnt,f.lecturaAct,f.deudaAnterior); const est=this.estadoFactura(f); const pagado=this.pagadoDe(f.id); invoice={ id:f.id, periodo:f.periodo, cliente:cli?cli.nombre:'—', docTipo:cli?cli.docTipo:'', doc:cli?cli.doc:'', zona:cli?cli.zona:'', estrato:cli?cli.estrato:'', estado:est, badge:this.facBadge(est), lecturaAnt:f.lecturaAnt, lecturaAct:f.lecturaAct, consumo:cc.consumo, cargoFijo:this.cop(cc.cargoFijo), mB:cc.mB, pB:this.cop(this.cfg.precioBasico), costoB:this.cop(cc.costoB), mC:cc.mC, pC:this.cop(this.cfg.precioComplementario), costoC:this.cop(cc.costoC), mS:cc.mS, pS:this.cop(this.cfg.precioSuntuario), costoS:this.cop(cc.costoS), suma:this.cop(cc.suma), subsidio:cc.subsidio, descuento:this.cop(cc.descuento), subtotalDesc:this.cop(cc.subtotalDesc), deudaAnterior:this.cop(cc.deudaAnterior), total:this.cop(cc.total), vence:f.vence, pagado:this.cop(pagado), saldo:this.cop(Math.max(0,cc.total-pagado)), saldoVisible: pagado>0 && est!=='Pagada' }; } }
+
+    // resumen
+    let resumen = {};
+    if(s.modal==='resumen'){ const per=this.periodos.find(p=>p.id===s.cerrarId); if(per){ const facs=facturasAll.filter(f=>f.periodo===per.nombre); resumen={ label:per.nombre, clientes:facs.length, total:this.cop(facs.reduce((sum,f)=>sum+f.totalNum,0)), pendientes:facs.filter(f=>f.estado!=='Pagada').length }; } }
+
+    const theme = this.props.sidebarTheme;
+    const sidebarBg = theme==='Slate' ? '#1e293b' : theme==='Blue' ? '#12395c' : '#0f2a47';
+
+    return {
+      notAuthed: !s.authed, authed: s.authed, notReset: !s.showReset, showReset: s.showReset, loginErr: s.loginErr,
+      loginRef:this.loginRef, formRef:this.formRef, cfgRef:this.cfgRef,
+      doLogin:this.doLogin, doReset:this.doReset, goReset:this.goReset, goLogin:this.goLogin, doLogout:this.doLogout,
+      isAdmin, sidebarBg, sidebarShift: s.sidebarOpen ? 'translate-x-0' : '-translate-x-full',
+      sidebarOpen:s.sidebarOpen, toggleSidebar:this.toggleSidebar, closeSidebar:this.closeSidebar,
+      navCls:{ dash:nav('dash'), clientes:nav('clientes'), medidores:nav('medidores'), periodos:nav('periodos'), facturacion:nav('facturacion'), pagos:nav('pagos'), admin:nav('admin') },
+      goDash:this.goDash, goClientes:this.goClientes, goMedidores:this.goMedidores, goPeriodos:this.goPeriodos, goFacturacion:this.goFacturacion, goPagos:this.goPagos, goAdmin:this.goAdmin,
+      roleBtn:{ admin:roleBtn(isAdmin), fact:roleBtn(!isAdmin) }, setAdmin:this.setAdmin, setFacturador:this.setFacturador,
+      roleLabel: isAdmin?'Administrador':'Facturador', userName: isAdmin?'Sandra Ospina':'Diego Ramírez', userInitials: isAdmin?'SO':'DR',
+      pageTitle:t[0], pageSub:t[1],
+      vDash:s.view==='dash', vClientes:s.view==='clientes', vMedidores:s.view==='medidores', vPeriodos:s.view==='periodos', vFacturacion:s.view==='facturacion', vPagos:s.view==='pagos', vAdmin:s.view==='admin',
+      currentPeriodo,
+      kpi, bars:barsOut, donut, totalFacturas:facturasAll.length, carteraAlertas, pagosRecientes,
+      qCliente:s.qCliente, onQCliente:(e)=>{const v=e.target.value; this.setState(st=>({qCliente:v, page:{...st.page,clientes:1}}));}, fEstadoCliente:s.fEstadoCliente, onFEstadoCliente:(e)=>{const v=e.target.value; this.setState(st=>({fEstadoCliente:v, page:{...st.page,clientes:1}}));},
+      clientesRows, clientesCount:clientesFilt.length, newCliente:this.newCliente, cliPg,
+      qMedidor:s.qMedidor, onQMedidor:(e)=>{const v=e.target.value; this.setState(st=>({qMedidor:v, page:{...st.page,medidores:1}}));}, medidoresRows, medidoresCount:this.medidores.length, newMedidor:this.newMedidor, clientesOpts, medPg,
+      periodosRows, hayAbierto: !!periodoAbierto, noAbierto: !periodoAbierto, periodoHint: periodoAbierto?('Periodo activo: '+periodoAbierto.nombre):'No hay periodos abiertos', tryAbrirPeriodo:this.tryAbrirPeriodo,
+      abrirBtnCls: periodoAbierto ? 'h-10 px-4 rounded-lg bg-slate-200 text-slate-400 font-semibold text-sm flex items-center gap-2 cursor-not-allowed' : 'h-10 px-4 rounded-lg bg-[#1d4e89] hover:bg-[#12395c] text-white font-semibold text-sm flex items-center gap-2 shadow-sm',
+      facturasRows, facturasCount:facturasFilt.length, facturasTotalSum, facPg, generarFacturasPeriodo:this.generarFacturasPeriodo,
+      qFactura:s.qFactura, onQFactura:(e)=>{const v=e.target.value; this.setState(st=>({qFactura:v, page:{...st.page,facturas:1}}));},
+      genBtnCls: periodoAbierto ? 'h-10 px-4 rounded-lg bg-[#1d4e89] hover:bg-[#12395c] text-white font-semibold text-sm flex items-center gap-2 shadow-sm whitespace-nowrap' : 'h-10 px-4 rounded-lg bg-slate-200 text-slate-400 font-semibold text-sm flex items-center gap-2 cursor-not-allowed whitespace-nowrap',
+      ffBtn:{ todas:ff(s.fFactura==='todas'), pagada:ff(s.fFactura==='Pagada'), pendiente:ff(s.fFactura==='Pendiente'), vencida:ff(s.fFactura==='Vencida') }, setFTodas:this.setFTodas, setFPagada:this.setFPagada, setFPendiente:this.setFPendiente, setFVencida:this.setFVencida,
+      pagosRows, pagosCount:this.pagos.length, pagosAplicadosSum, newPago:this.newPago, facturasOpts, pagPg,
+      usuariosRows, newUsuario:this.newUsuario, auditRows, usuPg, audPg,
+      cfg:this.cfg, cfgExample, saveConfig:this.saveConfig,
+      modalTitle, mform, closeModal:this.closeModal,
+      mCliente:s.modal==='cliente', mDetalle:s.modal==='detalle', mMedidor:s.modal==='medidor', mLectura:s.modal==='lectura', mPeriodo:s.modal==='periodo', mResumen:s.modal==='resumen', mInvoice:s.modal==='invoice', mPago:s.modal==='pago', mAnular:s.modal==='anular', mUsuario:s.modal==='usuario',
+      saveCliente:this.saveCliente, saveMedidor:this.saveMedidor, saveLectura:this.saveLectura, savePeriodo:this.savePeriodo, savePago:this.savePago, confirmAnular:this.confirmAnular, saveUsuario:this.saveUsuario,
+      detalle, invoice, resumen, toast:s.toast,
+    };
+  }
+}
+</script>
+</body>
+</html>

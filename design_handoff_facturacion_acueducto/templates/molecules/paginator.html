@@ -1,0 +1,30 @@
+{# MOLECULE: paginator
+   Purpose: previous/next pager for tables. HTMX-friendly.
+   Params:
+     page_obj (Django Paginator Page) -> from paginate; provides has_previous/has_next/number
+     paginator(Django Paginator)      -> provides num_pages, count
+     noun     (str)  -> "clients", "invoices"… for the summary label
+     target   (str)  -> CSS selector HTMX replaces
+     url      (str)  -> base endpoint; page number is appended as ?page=N (keep other query params)
+     querystring (str) -> extra query params to preserve, e.g. "q=abc&estado=VEN" (optional)
+   Usage:
+     {% include "molecules/paginator.html" with page_obj=page_obj paginator=paginator noun="clients" target="#clients-table" url="/clients" %}
+#}
+{% with qs=querystring|default:'' %}
+<div class="px-5 py-3 border-t border-slate-100 flex items-center justify-between gap-2">
+  <span class="text-[12px] text-slate-400">
+    {{ page_obj.start_index }}–{{ page_obj.end_index }} of {{ paginator.count }} {{ noun }}
+  </span>
+  <div class="flex items-center gap-1">
+    <button
+      {% if page_obj.has_previous %}hx-get="{{ url }}?page={{ page_obj.previous_page_number }}{% if qs %}&{{ qs }}{% endif %}" hx-target="{{ target }}" hx-swap="outerHTML"{% else %}disabled{% endif %}
+      class="h-8 px-3 rounded-md border text-[12px] font-semibold
+      {% if page_obj.has_previous %} border-slate-300 text-slate-600 hover:border-[#1d4e89] hover:text-[#1d4e89]{% else %} border-slate-200 text-slate-300 cursor-not-allowed{% endif %}">Previous</button>
+    <span class="text-[12px] text-slate-500 px-2 num">{{ page_obj.number }} / {{ paginator.num_pages }}</span>
+    <button
+      {% if page_obj.has_next %}hx-get="{{ url }}?page={{ page_obj.next_page_number }}{% if qs %}&{{ qs }}{% endif %}" hx-target="{{ target }}" hx-swap="outerHTML"{% else %}disabled{% endif %}
+      class="h-8 px-3 rounded-md border text-[12px] font-semibold
+      {% if page_obj.has_next %} border-slate-300 text-slate-600 hover:border-[#1d4e89] hover:text-[#1d4e89]{% else %} border-slate-200 text-slate-300 cursor-not-allowed{% endif %}">Next</button>
+  </div>
+</div>
+{% endwith %}

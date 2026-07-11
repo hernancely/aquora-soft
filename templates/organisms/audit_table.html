@@ -1,0 +1,29 @@
+{% comment %} ORGANISM: audit_table
+   Params: audits (queryset of Auditoria), audit_page_obj, audit_paginator, audit_table_url
+{% endcomment %}
+<div id="audit-table" class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+  <div class="px-5 py-4 border-b border-slate-100"><h3 class="font-bold text-slate-800">Log de auditoría</h3></div>
+  <table class="w-full text-sm">
+    <thead>
+      <tr class="text-left text-[12px] text-slate-400 uppercase tracking-wide bg-slate-50/60">
+        <th class="px-5 py-3 font-semibold">Fecha</th>
+        <th class="px-5 py-3 font-semibold">Usuario</th>
+        <th class="px-5 py-3 font-semibold">Módulo</th>
+        <th class="px-5 py-3 font-semibold">Acción</th>
+      </tr>
+    </thead>
+    <tbody class="divide-y divide-slate-100">
+      {% for a in audits %}
+        <tr class="hover:bg-slate-50/60">
+          <td class="px-5 py-3 text-slate-500 num">{{ a.fecha|date:"d/m/Y H:i" }}</td>
+          <td class="px-5 py-3 text-slate-600 font-medium">{{ a.usuario_nombre }}</td>
+          <td class="px-5 py-3 text-slate-500">{{ a.modulo }}</td>
+          <td class="px-5 py-3 text-slate-600">{{ a.accion }}</td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="4" class="px-5 py-10 text-center text-slate-400 text-sm">Sin actividad registrada.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% include "molecules/paginator.html" with page_obj=audit_page_obj paginator=audit_paginator noun="registros" target="#audit-table" url=audit_table_url %}
+</div>

@@ -1,0 +1,54 @@
+{% extends "layouts/base.html" %}
+{% block page_title %}Facturación{% endblock %}
+{% block page_sub %}Facturas emitidas por periodo{% endblock %}
+{% block content %}
+<div class="space-y-4">
+  <div class="flex flex-col sm:flex-row sm:items-center gap-3">
+    <div class="flex items-center gap-1 bg-white border border-slate-200 rounded-lg p-1">
+      {% for value, label in estado_filtros %}
+        <button hx-get="{% url 'invoice_list' %}?estado={{ value }}" hx-target="#invoices-table" hx-swap="outerHTML" hx-include="[name='q'],[name='orden']"
+          class="h-8 px-3 rounded-md text-[13px] font-semibold {% if estado == value %}bg-[#1d4e89] text-white{% else %}text-slate-500 hover:bg-slate-50{% endif %}">{{ label }}</button>
+      {% endfor %}
+    </div>
+    <div class="relative flex-1 max-w-xs">
+      <svg class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3" stroke-linecap="round"/></svg>
+      <input name="q" value="{{ q }}" placeholder="Buscar por cliente, cédula/NIT, N° factura o contador…"
+        hx-get="{% url 'invoice_list' %}" hx-target="#invoices-table" hx-swap="outerHTML" hx-trigger="keyup changed delay:300ms, search" hx-include="[name='estado'],[name='orden']"
+        class="w-full h-10 pl-9 pr-3 rounded-lg border border-slate-300 text-sm focus:border-[#1d4e89] focus:ring-2 focus:ring-[#1d4e89]/20 outline-none bg-white"/>
+      <input type="hidden" name="estado" value="{{ estado }}"/>
+    </div>
+    <div class="sm:ml-auto flex items-center gap-2 flex-wrap justify-end">
+      <span class="text-[13px] text-slate-400 truncate">{{ periodo_actual.nombre|default:"Sin periodo abierto" }}</span>
+      <button type="button" onclick="imprimirFacturasFiltradas()" title="Imprimir/descargar en PDF las facturas que coincidan con la búsqueda y el filtro actuales (o las del periodo abierto si no hay filtros)"
+        class="h-10 px-3 rounded-lg border border-slate-300 hover:border-[#1d4e89] hover:text-[#1d4e89] text-slate-600 text-sm font-semibold flex items-center gap-2 whitespace-nowrap">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 9V3h12v6" stroke-linecap="round" stroke-linejoin="round"/><rect x="4" y="9" width="16" height="8" rx="1.5"/><path d="M6 17v4h12v-4" stroke-linecap="round" stroke-linejoin="round"/></svg>Imprimir todas
+      </button>
+      <button hx-get="{% url 'invoice_generate_modal' %}" hx-target="#modal" {% if not periodo_actual %}disabled{% endif %}
+        class="h-10 px-4 rounded-lg text-white font-semibold text-sm flex items-center gap-2 shadow-sm whitespace-nowrap {% if periodo_actual %}bg-[#1d4e89] hover:bg-[#12395c]{% else %}bg-slate-300 cursor-not-allowed{% endif %}">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h9l4 4v14H6Z"/><path d="M9 13h6M9 17h4" stroke-linecap="round"/></svg>Generar facturas del periodo
+      </button>
+      {% if user.es_admin %}
+        <div class="w-px h-6 bg-slate-200 mx-1"></div>
+        <button hx-get="{% url 'invoice_delete_periodo_modal' %}" hx-target="#modal" title="Eliminar todas las facturas del periodo abierto (para regenerarlas)" {% if not periodo_actual %}disabled{% endif %}
+          class="h-10 px-3 rounded-lg border font-semibold text-sm flex items-center gap-2 whitespace-nowrap {% if periodo_actual %}border-rose-200 text-rose-600 hover:bg-rose-50 hover:border-rose-300{% else %}border-slate-200 text-slate-300 cursor-not-allowed{% endif %}">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14" stroke-linecap="round" stroke-linejoin="round"/></svg>Eliminar facturas
+        </button>
+      {% endif %}
+    </div>
+  </div>
+  {% include "organisms/invoices_table.html" %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function imprimirFacturasFiltradas() {
+  const q = document.querySelector('input[name="q"]')?.value || '';
+  const estado = document.querySelector('input[name="estado"]')?.value || 'todas';
+  const params = new URLSearchParams();
+  if (q) params.set('q', q);
+  if (estado && estado !== 'todas') params.set('estado', estado);
+  window.open("{% url 'invoice_pdf_lote' %}?" + params.toString(), '_blank');
+}
+</script>
+{% endblock %}

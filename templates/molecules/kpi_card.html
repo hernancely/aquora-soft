@@ -1,0 +1,19 @@
+{% comment %} MOLECULE: kpi_card
+   Purpose: dashboard indicator card.
+   Params:
+     label (str)
+     value (str)  -> pre-formatted (e.g. "$1.240.000" or "128")
+     sub   (str)  -> small caption under the value (optional)
+     tone  (str)  -> value color: default | danger | warning | teal (default slate-800)
+   Usage:
+     {% include "molecules/kpi_card.html" with label="Active clients" value=kpi.clients sub="of 128 registered" %}
+{% endcomment %}
+<div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5">
+  <span class="text-[13px] font-semibold text-slate-500">{{ label }}</span>
+  <div class="mt-3 text-3xl font-extrabold num
+    {% if tone == 'danger' %} text-rose-600
+    {% elif tone == 'warning' %} text-amber-600
+    {% elif tone == 'teal' %} text-teal-600
+    {% else %} text-slate-800{% endif %}">{{ value }}</div>
+  {% if sub %}<div class="mt-1 text-[12px] text-slate-400 font-medium">{{ sub }}</div>{% endif %}
+</div>

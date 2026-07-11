@@ -1,0 +1,14 @@
+{% comment %} ATOM: avatar
+   Purpose: circular initials chip.
+   Params:
+     initials (str)
+     tone     (str) -> brand | light | danger | neutral (default: brand)
+     size     (str) -> Tailwind size classes, default "h-8 w-8 text-[12px]"
+   Usage:
+     {% include "atoms/avatar.html" with initials="SO" tone="brand" %}
+{% endcomment %}
+<span class="rounded-full flex items-center justify-center font-bold {{ size|default:'h-8 w-8 text-[12px]' }}
+  {% if tone == 'light' %} bg-white/15 text-white
+  {% elif tone == 'danger' %} bg-rose-50 text-rose-600
+  {% elif tone == 'neutral' %} bg-slate-100 text-slate-500
+  {% else %} bg-[#1d4e89] text-white{% endif %}">{{ initials }}</span>

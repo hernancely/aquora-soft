@@ -1,0 +1,69 @@
+{% extends "layouts/base.html" %}
+{% load billing_extras %}
+{% block page_title %}Dashboard{% endblock %}
+{% block page_sub %}Resumen general del sistema{% endblock %}
+{% block content %}
+<div class="space-y-6">
+  <div class="grid grid-cols-2 xl:grid-cols-3 gap-4">
+    {% include "molecules/kpi_card.html" with label="Clientes activos" value=kpi.clientes sub=kpi.clientes_sub %}
+    {% include "molecules/kpi_card.html" with label="Clientes con subsidio" value=kpi.subsidio sub=kpi.subsidio_sub tone="teal" %}
+    {% include "molecules/kpi_card.html" with label="Facturación del periodo" value=kpi.fact_periodo sub=periodo_actual.nombre|default:"Sin periodo" %}
+    {% include "molecules/kpi_card.html" with label="Pagos recibidos" value=kpi.pagos sub=kpi.pagos_sub %}
+    {% include "molecules/kpi_card.html" with label="Cartera vencida ($)" value=kpi.cartera sub="saldo por cobrar" tone="danger" %}
+    {% include "molecules/kpi_card.html" with label="Cartera vencida (N° facturas)" value=kpi.facturas_vencidas sub=kpi.facturas_vencidas_sub tone="warning" %}
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <div class="lg:col-span-2 bg-white rounded-xl border border-slate-200 shadow-sm p-5">
+      <div class="flex items-center justify-between mb-5"><h3 class="font-bold text-slate-800">Facturación últimos periodos</h3><span class="text-[12px] text-slate-400">total facturado</span></div>
+      <div class="flex items-end gap-3 h-52 px-1">
+        {% for b in bars %}
+          <div class="flex-1 flex flex-col items-center gap-2 h-full justify-end">
+            <div class="w-full rounded-t-md transition-all bg-[#1d4e89]" style="height:{{ b.h }}" title="{{ b.val }}"></div>
+            <span class="text-[11px] text-slate-400 font-medium text-center">{{ b.label }}</span>
+          </div>
+        {% empty %}
+          <div class="w-full text-center text-slate-400 text-sm">Aún no hay periodos facturados.</div>
+        {% endfor %}
+      </div>
+    </div>
+    <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-100"><h3 class="font-bold text-slate-800">Alertas de cartera</h3><p class="text-[12px] text-slate-400 mt-0.5">Clientes con facturas vencidas</p></div>
+      <div class="divide-y divide-slate-100 max-h-64 overflow-y-auto">
+        {% for c in alertas %}
+          <div class="px-5 py-3 flex items-center gap-3">
+            <div class="h-8 w-8 rounded-full bg-rose-50 text-rose-600 flex items-center justify-center font-bold text-[12px] shrink-0">{{ c.initials }}</div>
+            <div class="min-w-0 flex-1"><div class="text-[13px] font-semibold text-slate-700 truncate">{{ c.nombre }}</div><div class="text-[12px] text-slate-400 num">{{ c.saldo }}</div></div>
+            <span class="shrink-0 inline-flex items-center gap-1 text-[12px] font-bold text-rose-600 bg-rose-50 px-2 py-1 rounded-md num">{{ c.vencidas }} venc.</span>
+          </div>
+        {% empty %}
+          <div class="px-5 py-10 text-center text-slate-400 text-sm">Sin cartera vencida.</div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+    <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between"><h3 class="font-bold text-slate-800">Pagos recientes</h3><a href="{% url 'payment_list' %}" class="text-[13px] font-semibold">Ver todos →</a></div>
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm">
+        <thead><tr class="text-left text-[12px] text-slate-400 uppercase tracking-wide bg-slate-50/60"><th class="px-5 py-2.5 font-semibold">Recibo</th><th class="px-5 py-2.5 font-semibold">Cliente</th><th class="px-5 py-2.5 font-semibold">Fecha</th><th class="px-5 py-2.5 font-semibold">Tipo</th><th class="px-5 py-2.5 font-semibold text-right">Valor</th><th class="px-5 py-2.5 font-semibold">Estado</th></tr></thead>
+        <tbody class="divide-y divide-slate-100">
+          {% for p in pagos_recientes %}
+            <tr class="hover:bg-slate-50/60">
+              <td class="px-5 py-3 font-semibold text-slate-700">{{ p.recibo }}</td>
+              <td class="px-5 py-3 text-slate-600">{{ p.factura.cliente.nombre }}</td>
+              <td class="px-5 py-3 text-slate-500 num">{{ p.fecha|date:"d/m/Y" }}</td>
+              <td class="px-5 py-3 text-slate-500">{{ p.get_tipo_display }}</td>
+              <td class="px-5 py-3 text-right font-semibold text-slate-700 num">{{ p.valor|cop }}</td>
+              <td class="px-5 py-3">{% include "atoms/status_badge.html" with label=p.get_estado_display tone=p.estado_tone %}</td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="6" class="px-5 py-10 text-center text-slate-400 text-sm">Aún no hay pagos registrados.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

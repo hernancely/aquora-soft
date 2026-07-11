@@ -1,0 +1,11 @@
+{% comment %} ATOM: toast
+   Params: message (str), tone (str) success|danger (default success)
+{% endcomment %}
+<div class="bg-slate-900 text-white text-sm font-medium px-4 py-2.5 rounded-lg shadow-xl flex items-center gap-2">
+  {% if tone == 'danger' %}
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fb7185" stroke-width="2.4"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>
+  {% else %}
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#4ade80" stroke-width="2.4"><path d="M20 6 9 17l-5-5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  {% endif %}
+  {{ message }}
+</div>

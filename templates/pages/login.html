@@ -1,0 +1,70 @@
+{% load static %}{% load billing_extras %}<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Iniciar sesión · {{ empresa.nombre_empresa }}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{% static_v 'css/app.css' %}">
+</head>
+<body>
+<div class="min-h-screen w-full flex" style="background:linear-gradient(120deg,#0f2a47 0%,#12395c 55%,#1d4e89 100%)">
+  <div class="hidden lg:flex flex-col justify-between w-1/2 p-14 text-white">
+    <div class="flex items-center gap-3">
+      <div class="h-11 w-11 rounded-lg bg-white/15 backdrop-blur flex items-center justify-center ring-1 ring-white/25">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8"><path d="M12 3s6 6.5 6 11a6 6 0 1 1-12 0c0-4.5 6-11 6-11Z" stroke-linejoin="round"/></svg>
+      </div>
+      <div>
+        <div class="text-lg font-bold tracking-tight leading-none">{{ empresa.nombre_empresa }}</div>
+        <div class="text-[12px] text-white/60 mt-0.5">Sistema de Facturación</div>
+      </div>
+    </div>
+    <div>
+      <h1 class="text-4xl font-extrabold leading-[1.1] max-w-md">Gestión integral del servicio de acueducto</h1>
+      <p class="mt-4 text-white/70 max-w-md text-[15px] leading-relaxed">Clientes, medidores, lecturas, periodos, tarifa escalonada y recaudo en una sola plataforma.</p>
+    </div>
+    <div class="flex gap-8 text-white/70 text-sm">
+      <div><div class="text-2xl font-bold text-white num">{{ stats.clientes }}</div>suscriptores</div>
+      <div><div class="text-2xl font-bold text-white num">{{ stats.cobertura }}</div>cobertura</div>
+      <div><div class="text-2xl font-bold text-white num">3</div>tramos de tarifa</div>
+    </div>
+  </div>
+
+  <div class="flex-1 flex items-center justify-center p-6">
+    <div class="w-full max-w-[400px] bg-white rounded-2xl shadow-2xl p-8">
+      <div class="lg:hidden flex items-center gap-2 mb-6">
+        <div class="h-9 w-9 rounded-lg bg-[#12395c] flex items-center justify-center">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8"><path d="M12 3s6 6.5 6 11a6 6 0 1 1-12 0c0-4.5 6-11 6-11Z" stroke-linejoin="round"/></svg>
+        </div>
+        <span class="font-bold text-[#12395c]">{{ empresa.nombre_empresa }}</span>
+      </div>
+
+      <h2 class="text-xl font-bold text-slate-800">Iniciar sesión</h2>
+      <p class="text-sm text-slate-500 mt-1">Ingrese sus credenciales para continuar.</p>
+      <form method="post" class="mt-6 space-y-4">
+        {% csrf_token %}
+        <div>
+          <label class="block text-[13px] font-semibold text-slate-600 mb-1.5">Usuario</label>
+          <input name="username" autofocus placeholder="usuario" class="w-full h-11 px-3 rounded-lg border border-slate-300 text-sm focus:border-[#1d4e89] focus:ring-2 focus:ring-[#1d4e89]/20 outline-none"/>
+        </div>
+        <div>
+          <label class="block text-[13px] font-semibold text-slate-600 mb-1.5">Contraseña</label>
+          <input name="password" type="password" placeholder="••••••••" class="w-full h-11 px-3 rounded-lg border border-slate-300 text-sm focus:border-[#1d4e89] focus:ring-2 focus:ring-[#1d4e89]/20 outline-none"/>
+        </div>
+        {% if form.errors %}
+          <div class="text-[13px] text-rose-600 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2">Usuario o contraseña incorrectos.</div>
+        {% endif %}
+        <div class="flex items-center justify-between text-sm">
+          <label class="flex items-center gap-2 text-slate-600 select-none"><input name="remember" type="checkbox" class="rounded border-slate-300"/> Recordarme</label>
+          <a href="{% url 'password_reset' %}" class="font-semibold">¿Olvidó su contraseña?</a>
+        </div>
+        <input type="hidden" name="next" value="{{ next }}">
+        <button type="submit" class="w-full h-11 rounded-lg bg-[#1d4e89] hover:bg-[#12395c] text-white font-semibold text-sm transition-colors shadow-sm">Ingresar</button>
+      </form>
+    </div>
+  </div>
+</div>
+</body>
+</html>

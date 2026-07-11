@@ -1,0 +1,25 @@
+{% comment %} MOLECULE: search_box
+   Purpose: search input wired for HTMX live filtering.
+   Params:
+     name        (str)  -> query param name (e.g. "q")
+     value       (str)  -> current query
+     placeholder (str)
+     target      (str)  -> CSS selector HTMX replaces (e.g. "#clients-table")
+     url         (str)  -> endpoint that returns the table organism
+     include     (str)  -> optional extra hx-include selector, e.g. "[name='orden']",
+                           so other filters on the page survive a search request
+   Notes:
+     Uses hx-get with keyup debounce. The endpoint should render the table organism only.
+   Usage:
+     {% include "molecules/search_box.html" with name="q" value=q placeholder="Search clients…" target="#clients-table" url="/clients" %}
+{% endcomment %}
+<div class="relative flex-1 max-w-md">
+  <svg class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3" stroke-linecap="round"/></svg>
+  <input
+    type="text" name="{{ name }}" value="{{ value }}" placeholder="{{ placeholder }}"
+    hx-get="{{ url }}" hx-target="{{ target }}" hx-swap="outerHTML"
+    hx-trigger="keyup changed delay:300ms, search"
+    {% if include %}hx-include="{{ include }}"{% endif %}
+    class="w-full h-10 pl-9 pr-3 rounded-lg border border-slate-300 text-sm bg-white outline-none
+           focus:border-[#1d4e89] focus:ring-2 focus:ring-[#1d4e89]/20"/>
+</div>

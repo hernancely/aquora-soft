@@ -1,0 +1,33 @@
+{% comment %} ORGANISM: meters_table
+   Purpose: full meters table + paginator. HTMX swap target (id="meters-table").
+   Params: meters, page_obj, paginator, querystring, list_url
+{% endcomment %}
+<div id="meters-table" class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+  <input type="hidden" name="page" value="{{ page_obj.number }}"/>
+  <input type="hidden" name="orden" value="{{ orden }}"/>
+  <div class="overflow-x-auto">
+    <table class="w-full text-sm">
+      <thead>
+        <tr class="text-left bg-slate-50/60">
+          {% include "molecules/sortable_th.html" with label="N° contador" field="numero" orden=orden url=list_url target="#meters-table" include="[name='q']" %}
+          {% include "molecules/sortable_th.html" with label="Tipo" field="tipo" orden=orden url=list_url target="#meters-table" include="[name='q']" %}
+          {% include "molecules/sortable_th.html" with label="Cliente asociado" field="cliente__nombre" orden=orden url=list_url target="#meters-table" include="[name='q']" %}
+          {% include "molecules/sortable_th.html" with label="Ubicación" field="ubicacion" orden=orden url=list_url target="#meters-table" include="[name='q']" %}
+          {% include "molecules/sortable_th.html" with label="Lect. ant." field="lectura_anterior" orden=orden url=list_url target="#meters-table" include="[name='q']" align="right" %}
+          {% include "molecules/sortable_th.html" with label="Lect. act." field="lectura_actual" orden=orden url=list_url target="#meters-table" include="[name='q']" align="right" %}
+          {% include "molecules/sortable_th.html" with label="Consumo" field="consumo" orden=orden url=list_url target="#meters-table" include="[name='q']" align="right" %}
+          {% include "molecules/sortable_th.html" with label="Estado" field="estado" orden=orden url=list_url target="#meters-table" include="[name='q']" %}
+          <th class="px-5 py-3 font-semibold text-right text-[12px] text-slate-400 uppercase tracking-wide">Acciones</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-slate-100">
+        {% for m in meters %}
+          {% include "molecules/meter_row.html" with m=m %}
+        {% empty %}
+          <tr><td colspan="9" class="px-5 py-10 text-center text-slate-400 text-sm">No se encontraron medidores.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% include "molecules/paginator.html" with page_obj=page_obj paginator=paginator noun="medidores" target="#meters-table" url=list_url querystring=querystring %}
+</div>

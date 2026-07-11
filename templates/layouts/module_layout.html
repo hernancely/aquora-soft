@@ -1,0 +1,14 @@
+{% extends "layouts/base.html" %}
+{% comment %} LAYOUT: module_layout
+   Purpose: shared shell for list-style modules (toolbar + table/content).
+   Pages extend this and override `toolbar` (search/filters/new-button row)
+   and `table` (the organism that HTMX swaps).
+{% endcomment %}
+{% block content %}
+<div class="space-y-4">
+  <div class="flex flex-col sm:flex-row sm:items-center gap-3">
+    {% block toolbar %}{% endblock %}
+  </div>
+  {% block table %}{% endblock %}
+</div>
+{% endblock %}

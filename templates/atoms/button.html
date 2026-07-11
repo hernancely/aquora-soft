@@ -1,0 +1,18 @@
+{% comment %} ATOM: button
+   Purpose: single action button. Visual only — attach HTMX/action attributes at call site.
+   Params:
+     label   (str)
+     variant (str) -> primary | secondary | danger   (default: primary)
+     type    (str) -> button | submit                (default: button)
+   Extra HTMX/JS attributes: pass them where you include, e.g. wrap in a form or
+   add hx-* on the element that triggers the request. Keep this atom presentation-only.
+   Usage:
+     {% include "atoms/button.html" with label="New client" variant="primary" %}
+{% endcomment %}
+<button type="{{ type|default:'button' }}"
+  class="h-10 px-4 rounded-lg text-sm font-semibold inline-flex items-center gap-2 transition-colors
+  {% if variant == 'secondary' %} border border-slate-300 text-slate-600 hover:bg-slate-50
+  {% elif variant == 'danger' %} bg-rose-600 hover:bg-rose-700 text-white
+  {% else %} bg-[#1d4e89] hover:bg-[#12395c] text-white shadow-sm{% endif %}">
+  {{ label }}
+</button>

@@ -1,0 +1,25 @@
+{% comment %} MOLECULE: form_field
+   Purpose: label + control + error message. Wraps an input/select atom.
+   Params:
+     label   (str)
+     name    (str)
+     value   (any)   -> optional
+     type    (str)   -> passed to text_input (default text)
+     control (str)   -> "input" | "select" (default input)
+     options (iter)  -> required when control == "select"
+     selected(any)   -> for select
+     required(bool)
+     numeric (bool)
+     error   (str)   -> optional validation message
+   Usage:
+     {% include "molecules/form_field.html" with label="Document" name="documento" value=client.documento required=True %}
+{% endcomment %}
+<div>
+  <label class="block text-[13px] font-semibold text-slate-600 mb-1.5">{{ label }}</label>
+  {% if control == "select" %}
+    {% include "atoms/select_field.html" with name=name options=options selected=selected %}
+  {% else %}
+    {% include "atoms/text_input.html" with name=name value=value type=type required=required numeric=numeric %}
+  {% endif %}
+  {% if error %}<p class="mt-1 text-[12px] text-rose-600">{{ error }}</p>{% endif %}
+</div>

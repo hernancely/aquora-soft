@@ -1,0 +1,48 @@
+{% comment %} ORGANISM: sidebar
+   Purpose: role-aware navigation. Renders items per user role.
+   Params:
+     user   -> request.user (uses .rol == 'ADMIN' | 'FACT')
+     active (str) -> current section key: dashboard|clients|meters|periods|invoices|payments|admin
+   Notes:
+     Administrador sees everything. Facturador sees only Dashboard, Facturas and Pagos.
+     Also enforce permissions in the views/decorators — do not rely on hiding alone.
+{% endcomment %}
+<aside id="sidebar" class="fixed z-40 inset-y-0 left-0 w-64 flex flex-col text-slate-200 transition-transform duration-200 -translate-x-full md:translate-x-0" style="background-color:#0f2a47">
+  <div class="h-16 flex items-center gap-3 px-5 border-b border-white/10">
+    <div class="h-9 w-9 rounded-lg bg-white/15 flex items-center justify-center ring-1 ring-white/20">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8"><path d="M12 3s6 6.5 6 11a6 6 0 1 1-12 0c0-4.5 6-11 6-11Z" stroke-linejoin="round"/></svg>
+    </div>
+    <div class="leading-tight"><div id="sidebar-brand-name" class="font-bold text-white text-[15px]">{{ empresa.nombre_empresa }}</div><div class="text-[11px] text-white/50">Panel administrativo</div></div>
+  </div>
+
+  <nav class="flex-1 overflow-y-auto p-3 space-y-1">
+    {% include "atoms/nav_item.html" with key="dashboard" label="Dashboard" url="/" active=active %}
+
+    {% if user.rol == 'ADMIN' %}
+      <div class="px-3 pt-4 pb-1 text-[10px] font-bold uppercase tracking-wider text-white/40">Operación</div>
+      {% include "atoms/nav_item.html" with key="clients" label="Clientes" url="/clientes" active=active %}
+      {% include "atoms/nav_item.html" with key="meters"  label="Medidores"  url="/medidores"  active=active %}
+      {% include "atoms/nav_item.html" with key="periods" label="Periodos" url="/periodos" active=active %}
+    {% endif %}
+
+    <div class="px-3 pt-4 pb-1 text-[10px] font-bold uppercase tracking-wider text-white/40">Facturación</div>
+    {% include "atoms/nav_item.html" with key="invoices" label="Facturas" url="/facturas" active=active %}
+    {% include "atoms/nav_item.html" with key="payments" label="Pagos" url="/pagos" active=active %}
+
+    {% if user.rol == 'ADMIN' %}
+      <div class="px-3 pt-4 pb-1 text-[10px] font-bold uppercase tracking-wider text-white/40">Sistema</div>
+      {% include "atoms/nav_item.html" with key="admin" label="Administración" url="/administracion" active=active %}
+    {% endif %}
+  </nav>
+
+  <div class="p-3 border-t border-white/10 flex items-center gap-3">
+    {% include "atoms/avatar.html" with initials=user.initials tone="light" size="h-9 w-9 text-sm" %}
+    <div class="min-w-0 flex-1"><div class="text-[13px] font-semibold text-white truncate">{{ user.get_full_name|default:user.username }}</div><div class="text-[11px] text-white/50">{{ user.get_rol_display }}</div></div>
+    <form method="post" action="{% url 'logout' %}">
+      {% csrf_token %}
+      <button type="submit" title="Cerrar sesión" class="text-white/50 hover:text-white p-1.5 rounded-md hover:bg-white/10">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3" stroke-linecap="round"/><path d="M10 16l4-4-4-4M14 12H3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </form>
+  </div>
+</aside>

@@ -1,0 +1,11 @@
+{% extends "layouts/base.html" %}
+{% block page_title %}Administración{% endblock %}
+{% block page_sub %}Tarifa, usuarios y auditoría{% endblock %}
+{% block content %}
+<div class="space-y-6">
+  {% include "organisms/empresa_config_form.html" %}
+  {% include "organisms/tariff_config_form.html" %}
+  {% include "organisms/users_table.html" %}
+  {% include "organisms/audit_table.html" %}
+</div>
+{% endblock %}

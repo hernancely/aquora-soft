@@ -1,0 +1,68 @@
+{% load billing_extras %}{% comment %} ORGANISM: invoices_table
+   Params: rows (list of billing.presenters.factura_row dicts), page_obj, paginator,
+   total_filtrado (int), oob (bool, optional)
+{% endcomment %}
+<div id="invoices-table" {% if oob %}hx-swap-oob="true"{% endif %} class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+  <input type="hidden" name="orden" value="{{ orden }}"/>
+  <div class="overflow-x-auto">
+    <table class="w-full text-sm">
+      <thead>
+        <tr class="text-left bg-slate-50/60">
+          {% include "molecules/sortable_th.html" with label="Factura" field="numero" orden=orden url=list_url target="#invoices-table" include="[name='q'],[name='estado']" %}
+          {% include "molecules/sortable_th.html" with label="Cliente" field="cliente" orden=orden url=list_url target="#invoices-table" include="[name='q'],[name='estado']" %}
+          {% include "molecules/sortable_th.html" with label="Periodo" field="periodo" orden=orden url=list_url target="#invoices-table" include="[name='q'],[name='estado']" %}
+          {% include "molecules/sortable_th.html" with label="Consumo" field="consumo" orden=orden url=list_url target="#invoices-table" include="[name='q'],[name='estado']" align="right" %}
+          {% include "molecules/sortable_th.html" with label="Total" field="total" orden=orden url=list_url target="#invoices-table" include="[name='q'],[name='estado']" align="right" %}
+          {% include "molecules/sortable_th.html" with label="Vence" field="vence" orden=orden url=list_url target="#invoices-table" include="[name='q'],[name='estado']" %}
+          {% include "molecules/sortable_th.html" with label="Estado" field="estado" orden=orden url=list_url target="#invoices-table" include="[name='q'],[name='estado']" %}
+          <th class="px-5 py-3 font-semibold text-right text-[12px] text-slate-400 uppercase tracking-wide">Acción</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-slate-100">
+        {% for r in rows %}
+          <tr class="hover:bg-slate-50/60">
+            <td class="px-5 py-3 font-semibold text-slate-700 num">{{ r.numero }}</td>
+            <td class="px-5 py-3">
+              <div class="text-slate-600">{{ r.obj.cliente.nombre }}</div>
+              {% if r.subsidio %}<span class="text-[11px] text-teal-600 font-semibold">subsidiado −70%</span>{% endif %}
+            </td>
+            <td class="px-5 py-3 text-slate-500">{{ r.periodo }}</td>
+            <td class="px-5 py-3 text-right text-slate-600 num">{{ r.consumo }} m³</td>
+            <td class="px-5 py-3 text-right font-semibold text-slate-700 num">{{ r.total }}</td>
+            <td class="px-5 py-3 text-slate-500 num">{{ r.vence }}</td>
+            <td class="px-5 py-3">{% include "atoms/status_badge.html" with label=r.estado_label tone=r.estado_tone %}</td>
+            <td class="px-5 py-3">
+              <div class="flex items-center justify-end gap-1.5">
+                <button hx-get="{% url 'invoice_detail' r.numero %}" hx-target="#modal"
+                  class="h-8 px-3 rounded-md border border-slate-300 hover:border-[#1d4e89] hover:text-[#1d4e89] text-slate-600 text-[12px] font-semibold">Ver factura</button>
+                <a href="{% url 'invoice_pdf' r.numero %}" target="_blank" title="Imprimir / descargar PDF"
+                  class="h-8 w-8 flex items-center justify-center rounded-md text-slate-400 hover:text-[#1d4e89] hover:bg-blue-50">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 9V3h12v6" stroke-linecap="round" stroke-linejoin="round"/><rect x="4" y="9" width="16" height="8" rx="1.5"/><path d="M6 17v4h12v-4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </a>
+                {% if user.es_admin %}
+                  <button hx-post="{% url 'invoice_delete' r.numero %}" hx-swap="none" hx-include="[name='q'],[name='estado'],[name='orden']"
+                    hx-confirm="¿Eliminar la factura {{ r.numero }}? Solo se puede si no tiene ningún pago registrado. Después podrá volver a generarla desde 'Generar facturas del periodo'." title="Eliminar (para regenerar)"
+                    class="h-8 w-8 flex items-center justify-center rounded-md text-slate-400 hover:text-rose-600 hover:bg-rose-50">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  </button>
+                {% endif %}
+              </div>
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="8" class="px-5 py-10 text-center text-slate-400 text-sm">No se encontraron facturas.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="px-5 py-3 border-t border-slate-100 flex items-center justify-between gap-3 flex-wrap text-[12px] text-slate-400">
+    <span>{{ page_obj.start_index }}–{{ page_obj.end_index }} de {{ paginator.count }} facturas · Total filtrado: <b class="text-slate-600 num">{{ total_filtrado|cop }}</b></span>
+    <div class="flex items-center gap-1">
+      <button {% if page_obj.has_previous %}hx-get="{% url 'invoice_list' %}?page={{ page_obj.previous_page_number }}" hx-target="#invoices-table" hx-swap="outerHTML" hx-include="[name='q'],[name='estado'],[name='orden']"{% else %}disabled{% endif %}
+        class="h-8 px-3 rounded-md border text-[12px] font-semibold {% if page_obj.has_previous %}border-slate-300 text-slate-600 hover:border-[#1d4e89] hover:text-[#1d4e89]{% else %}border-slate-200 text-slate-300 cursor-not-allowed{% endif %}">Anterior</button>
+      <span class="text-slate-500 px-2 num">{{ page_obj.number }} / {{ paginator.num_pages }}</span>
+      <button {% if page_obj.has_next %}hx-get="{% url 'invoice_list' %}?page={{ page_obj.next_page_number }}" hx-target="#invoices-table" hx-swap="outerHTML" hx-include="[name='q'],[name='estado'],[name='orden']"{% else %}disabled{% endif %}
+        class="h-8 px-3 rounded-md border text-[12px] font-semibold {% if page_obj.has_next %}border-slate-300 text-slate-600 hover:border-[#1d4e89] hover:text-[#1d4e89]{% else %}border-slate-200 text-slate-300 cursor-not-allowed{% endif %}">Siguiente</button>
+    </div>
+  </div>
+</div>

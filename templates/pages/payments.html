@@ -1,0 +1,73 @@
+{% extends "layouts/base.html" %}
+{% block page_title %}Pagos{% endblock %}
+{% block page_sub %}Registro y anulación de recaudos{% endblock %}
+{% block content %}
+<div class="space-y-4">
+
+  <div class="flex items-center justify-between flex-wrap gap-3">
+    <div class="flex items-center gap-1 bg-white border border-slate-200 rounded-lg p-1">
+      <button type="button" id="pagos-tab-btn-pending" onclick="pagosTab('pending')" class="h-8 px-3 rounded-md text-[13px] font-semibold bg-[#1d4e89] text-white">Facturas pendientes</button>
+      <button type="button" id="pagos-tab-btn-historial" onclick="pagosTab('historial')" class="h-8 px-3 rounded-md text-[13px] font-semibold text-slate-500 hover:bg-slate-50">Historial de pagos</button>
+    </div>
+    <button hx-get="{% url 'payment_new' %}" hx-target="#modal" hx-include="[name='q'],[name='estado'],[name='orden'],[name='pq'],[name='pestado'],[name='porden']" class="h-10 px-4 rounded-lg bg-[#1d4e89] hover:bg-[#12395c] text-white font-semibold text-sm flex items-center gap-2 shadow-sm whitespace-nowrap">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14" stroke-linecap="round"/></svg>Registrar pago
+    </button>
+  </div>
+
+  <div id="pagos-tab-pending" class="space-y-4">
+    <div class="flex flex-col sm:flex-row sm:items-center gap-3">
+      <p class="text-[13px] text-slate-500">Registre el recibo directamente sobre la factura correspondiente.</p>
+      <div class="sm:ml-auto flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full sm:w-auto">
+        <div class="relative flex-1 sm:max-w-xs">
+          <svg class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3" stroke-linecap="round"/></svg>
+          <input name="pq" value="{{ pq }}" placeholder="Buscar por cliente, cédula/NIT o N° factura…"
+            hx-get="{% url 'payment_pending_list' %}" hx-target="#pending-table" hx-swap="outerHTML" hx-trigger="keyup changed delay:300ms, search" hx-include="[name='pestado'],[name='porden']"
+            class="w-full h-10 pl-9 pr-3 rounded-lg border border-slate-300 text-sm focus:border-[#1d4e89] focus:ring-2 focus:ring-[#1d4e89]/20 outline-none bg-white"/>
+        </div>
+        <select name="pestado" hx-get="{% url 'payment_pending_list' %}" hx-target="#pending-table" hx-swap="outerHTML" hx-include="[name='pq'],[name='porden']"
+          class="h-10 px-3 rounded-lg border border-slate-300 text-sm bg-white outline-none focus:border-[#1d4e89]">
+          {% for value, label in pending_estado_options %}
+            <option value="{{ value }}" {% if value == pestado %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+    {% include "organisms/pending_invoices_table.html" %}
+  </div>
+
+  <div id="pagos-tab-historial" class="space-y-4 hidden">
+    <div class="flex flex-col sm:flex-row sm:items-center gap-3">
+      <p class="text-[13px] text-slate-500">Pagos totales y parciales · el saldo de un pago parcial pasa como deuda anterior</p>
+      <div class="sm:ml-auto flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full sm:w-auto">
+        <div class="relative flex-1 sm:max-w-xs">
+          <svg class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3" stroke-linecap="round"/></svg>
+          <input name="q" value="{{ q }}" placeholder="Buscar por recibo, cliente o N° factura…"
+            hx-get="{% url 'payment_list' %}" hx-target="#payments-table" hx-swap="outerHTML" hx-trigger="keyup changed delay:300ms, search" hx-include="[name='estado'],[name='orden']"
+            class="w-full h-10 pl-9 pr-3 rounded-lg border border-slate-300 text-sm focus:border-[#1d4e89] focus:ring-2 focus:ring-[#1d4e89]/20 outline-none bg-white"/>
+        </div>
+        <select name="estado" hx-get="{% url 'payment_list' %}" hx-target="#payments-table" hx-swap="outerHTML" hx-include="[name='q'],[name='orden']"
+          class="h-10 px-3 rounded-lg border border-slate-300 text-sm bg-white outline-none focus:border-[#1d4e89]">
+          {% for value, label in pagos_estado_options %}
+            <option value="{{ value }}" {% if value == estado %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+    {% include "organisms/payments_table.html" %}
+  </div>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function pagosTab(tab) {
+  const active = 'h-8 px-3 rounded-md text-[13px] font-semibold bg-[#1d4e89] text-white';
+  const inactive = 'h-8 px-3 rounded-md text-[13px] font-semibold text-slate-500 hover:bg-slate-50';
+  document.getElementById('pagos-tab-pending').classList.toggle('hidden', tab !== 'pending');
+  document.getElementById('pagos-tab-historial').classList.toggle('hidden', tab !== 'historial');
+  document.getElementById('pagos-tab-btn-pending').className = tab === 'pending' ? active : inactive;
+  document.getElementById('pagos-tab-btn-historial').className = tab === 'historial' ? active : inactive;
+}
+</script>
+{% endblock %}

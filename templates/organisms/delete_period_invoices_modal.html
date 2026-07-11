@@ -1,0 +1,34 @@
+{% comment %} ORGANISM: delete_period_invoices_modal
+   Purpose: confirm bulk-deleting every invoice of the open period, to regenerate
+   them. Admin-only. Params: periodo (Periodo), total (int), con_pago (int)
+{% endcomment %}
+<div id="modal" class="fixed inset-0 z-50 flex items-center justify-center p-4">
+  <div class="absolute inset-0 bg-slate-900/50" onclick="document.getElementById('modal').outerHTML='<div id=modal></div>'"></div>
+  <div class="relative bg-white rounded-2xl shadow-2xl w-full max-w-md">
+    <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+      <h3 class="font-bold text-slate-800 text-lg">Eliminar facturas del periodo</h3>
+      <button onclick="document.getElementById('modal').outerHTML='<div id=modal></div>'" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-400">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <form hx-post="{% url 'invoice_delete_periodo' %}" hx-swap="none" hx-include="[name='q'],[name='estado'],[name='orden']" class="p-6 space-y-4">
+      {% csrf_token %}
+      <div class="text-[13px] text-slate-500">
+        Va a eliminar <b class="text-slate-700">{{ total }}</b> factura{{ total|pluralize }} del periodo <b class="text-slate-700">{{ periodo.nombre }}</b>.
+        Después podrá volver a generarlas desde "Generar facturas del periodo".
+      </div>
+      {% if con_pago %}
+        <div class="text-[12px] text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
+          {{ con_pago }} de esas facturas tiene{{ con_pago|pluralize }} un pago registrado y se conservará{{ con_pago|pluralize }} (anule el pago primero si también quiere eliminarla{{ con_pago|pluralize }}).
+        </div>
+      {% endif %}
+      <div class="text-[12px] text-rose-700 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2">
+        Esta acción no se puede deshacer.
+      </div>
+      <div class="flex items-center justify-end gap-3 pt-2">
+        <button type="button" onclick="document.getElementById('modal').outerHTML='<div id=modal></div>'" class="h-10 px-4 rounded-lg border border-slate-300 text-slate-600 font-semibold text-sm hover:bg-slate-50">Cancelar</button>
+        <button type="submit" class="h-10 px-5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-semibold text-sm">Eliminar facturas</button>
+      </div>
+    </form>
+  </div>
+</div>

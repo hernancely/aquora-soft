@@ -1,0 +1,49 @@
+{% load billing_extras %}{% comment %} ORGANISM: tariff_config_form
+   Params: cfg (Configuracion), cfg_example (str), error (str, optional)
+{% endcomment %}
+<div id="tariff-form" class="bg-white rounded-xl border border-slate-200 shadow-sm p-5">
+  <div class="mb-4"><h3 class="font-bold text-slate-800">Tarifa escalonada por tramos</h3><p class="text-[13px] text-slate-400 mt-0.5">Cargo fijo + costo por tramos de consumo. Valores aplicados al calcular las facturas.</p></div>
+  <form hx-post="{% url 'admin_config_save' %}" hx-target="#tariff-form" hx-swap="outerHTML" class="space-y-5">
+    {% csrf_token %}
+    {% if error %}<div class="text-rose-600 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2 text-[13px]">{{ error }}</div>{% endif %}
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div>
+        <label class="block text-[13px] font-semibold text-slate-600 mb-1.5">Cargo fijo mensual</label>
+        <div class="relative"><span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm">$</span>
+          <input name="cargo_fijo" type="number" value="{{ cfg.cargo_fijo }}" class="w-full h-10 pl-7 pr-3 rounded-lg border border-slate-300 text-sm num outline-none focus:border-[#1d4e89]"/>
+        </div>
+      </div>
+      <div>
+        <label class="block text-[13px] font-semibold text-slate-600 mb-1.5">% Subsidio</label>
+        <input name="subsidio_pct" type="number" value="{{ cfg.subsidio_pct }}" class="w-full h-10 px-3 rounded-lg border border-slate-300 text-sm num outline-none focus:border-[#1d4e89]"/>
+      </div>
+    </div>
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+      <div class="rounded-lg border border-slate-200 p-4 bg-slate-50/50">
+        <div class="flex items-center gap-2 mb-3"><span class="h-2.5 w-2.5 rounded-full bg-sky-500"></span><span class="font-semibold text-slate-700 text-[14px]">Tramo básico</span></div>
+        <div class="space-y-3">
+          <div><label class="block text-[12px] text-slate-500 mb-1">Hasta (m³)</label><input name="lim_basico" type="number" value="{{ cfg.lim_basico }}" class="w-full h-9 px-3 rounded-lg border border-slate-300 text-sm num outline-none focus:border-[#1d4e89]"/></div>
+          <div><label class="block text-[12px] text-slate-500 mb-1">Precio por m³</label><div class="relative"><span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm">$</span><input name="precio_basico" type="number" value="{{ cfg.precio_basico }}" class="w-full h-9 pl-7 pr-3 rounded-lg border border-slate-300 text-sm num outline-none focus:border-[#1d4e89]"/></div></div>
+        </div>
+      </div>
+      <div class="rounded-lg border border-slate-200 p-4 bg-slate-50/50">
+        <div class="flex items-center gap-2 mb-3"><span class="h-2.5 w-2.5 rounded-full bg-indigo-500"></span><span class="font-semibold text-slate-700 text-[14px]">Tramo complementario</span></div>
+        <div class="space-y-3">
+          <div><label class="block text-[12px] text-slate-500 mb-1">Hasta (m³)</label><input name="lim_complementario" type="number" value="{{ cfg.lim_complementario }}" class="w-full h-9 px-3 rounded-lg border border-slate-300 text-sm num outline-none focus:border-[#1d4e89]"/></div>
+          <div><label class="block text-[12px] text-slate-500 mb-1">Precio por m³</label><div class="relative"><span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm">$</span><input name="precio_complementario" type="number" value="{{ cfg.precio_complementario }}" class="w-full h-9 pl-7 pr-3 rounded-lg border border-slate-300 text-sm num outline-none focus:border-[#1d4e89]"/></div></div>
+        </div>
+      </div>
+      <div class="rounded-lg border border-slate-200 p-4 bg-slate-50/50">
+        <div class="flex items-center gap-2 mb-3"><span class="h-2.5 w-2.5 rounded-full bg-rose-500"></span><span class="font-semibold text-slate-700 text-[14px]">Tramo suntuario</span></div>
+        <div class="space-y-3">
+          <div><label class="block text-[12px] text-slate-500 mb-1">Excedente (m³)</label><input value="mayor al complementario" disabled class="w-full h-9 px-3 rounded-lg border border-slate-200 text-sm text-slate-400 bg-slate-100"/></div>
+          <div><label class="block text-[12px] text-slate-500 mb-1">Precio por m³</label><div class="relative"><span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm">$</span><input name="precio_suntuario" type="number" value="{{ cfg.precio_suntuario }}" class="w-full h-9 pl-7 pr-3 rounded-lg border border-slate-300 text-sm num outline-none focus:border-[#1d4e89]"/></div></div>
+        </div>
+      </div>
+    </div>
+    <div class="flex items-center gap-3 pt-1">
+      <button type="submit" class="h-10 px-5 rounded-lg bg-[#1d4e89] hover:bg-[#12395c] text-white font-semibold text-sm">Guardar configuración</button>
+      <span class="text-[12px] text-slate-400">Ejemplo 32 m³ sin subsidio → {{ cfg_example }}</span>
+    </div>
+  </form>
+</div>

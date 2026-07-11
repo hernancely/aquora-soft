@@ -1,0 +1,34 @@
+{# ORGANISM: clients_table
+   Purpose: full clients table + paginator. This is the HTMX swap target.
+   The whole element carries id="clients-table" so search/pagination replace it (hx-swap outerHTML).
+   Params:
+     clients   (iterable of Cliente) -> page_obj.object_list (each annotated w/ overdue_count, zona_tone)
+     page_obj, paginator             -> Django pagination objects
+     querystring (str)               -> current filters to preserve in pager (optional)
+   Usage:  {% include "organisms/clients_table.html" %}
+#}
+<div id="clients-table" class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+  <div class="overflow-x-auto">
+    <table class="w-full text-sm">
+      <thead>
+        <tr class="text-left text-[12px] text-slate-400 uppercase tracking-wide bg-slate-50/60">
+          <th class="px-5 py-3 font-semibold">Client</th>
+          <th class="px-5 py-3 font-semibold">ID / Tax ID</th>
+          <th class="px-5 py-3 font-semibold">Address</th>
+          <th class="px-5 py-3 font-semibold">Zone · Stratum</th>
+          <th class="px-5 py-3 font-semibold">Subsidy</th>
+          <th class="px-5 py-3 font-semibold">Status</th>
+          <th class="px-5 py-3 font-semibold text-right">Actions</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-slate-100">
+        {% for c in clients %}
+          {% include "molecules/client_row.html" with c=c %}
+        {% empty %}
+          <tr><td colspan="7" class="px-5 py-10 text-center text-slate-400 text-sm">No clients found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% include "molecules/paginator.html" with page_obj=page_obj paginator=paginator noun="clients" target="#clients-table" url="/clients" querystring=querystring %}
+</div>

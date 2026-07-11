@@ -1,0 +1,20 @@
+{# ATOM: text_input
+   Purpose: single-line input. Presentation only.
+   Params:
+     name        (str)
+     value       (any)   -> current value (optional)
+     type        (str)   -> text | number | password | date | email (default: text)
+     placeholder (str)   -> optional
+     required    (bool)  -> optional
+     numeric     (bool)  -> optional, adds tabular-nums for aligned digits
+   Usage:
+     {% include "atoms/text_input.html" with name="documento" value=client.documento required=True %}
+#}
+<input
+  type="{{ type|default:'text' }}"
+  name="{{ name }}"
+  {% if value is not None %}value="{{ value }}"{% endif %}
+  {% if placeholder %}placeholder="{{ placeholder }}"{% endif %}
+  {% if required %}required{% endif %}
+  class="w-full h-10 px-3 rounded-lg border border-slate-300 text-sm outline-none
+         focus:border-[#1d4e89] focus:ring-2 focus:ring-[#1d4e89]/20 {% if numeric %}num{% endif %}"/>

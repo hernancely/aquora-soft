@@ -1,0 +1,80 @@
+{% comment %} ORGANISM: invoice_detail
+   Purpose: single invoice dialog with the FULL tiered breakdown.
+   Params:
+     inv (dict) -> output of billing.services.calcular_factura plus display fields:
+        number, period_name, client_name, doc_type, document, zone, stratum,
+        status_label, status_tone, reading_prev, reading_curr, consumo,
+        fixed_charge, m_basic, price_basic, cost_basic,
+        m_comp, price_comp, cost_comp, m_sunt, price_sunt, cost_sunt,
+        subtotal, subsidy (bool), discount, subtotal_discounted,
+        previous_debt, total, due_date, paid, balance, is_paid (bool)
+     (money fields already formatted as strings, e.g. "$49.100")
+   Usage:  {% include "organisms/invoice_detail.html" %}
+{% endcomment %}
+<div id="modal" class="fixed inset-0 z-50 flex items-center justify-center p-4">
+  <div class="absolute inset-0 bg-slate-900/50" onclick="document.getElementById('modal').outerHTML='<div id=modal></div>'"></div>
+  <div class="relative bg-white rounded-2xl shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto">
+    <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between sticky top-0 bg-white">
+      <div>
+        <h3 class="font-bold text-slate-800 text-lg num">{{ inv.number }}</h3>
+        <div class="text-[12px] text-slate-400">{{ inv.period_name }}</div>
+      </div>
+      <div class="flex items-center gap-1">
+        <a href="{% url 'invoice_pdf' inv.number %}" target="_blank" title="Imprimir / descargar PDF"
+          class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-400 hover:text-[#1d4e89]">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 9V3h12v6" stroke-linecap="round" stroke-linejoin="round"/><rect x="4" y="9" width="16" height="8" rx="1.5"/><path d="M6 17v4h12v-4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+        <button onclick="document.getElementById('modal').outerHTML='<div id=modal></div>'" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-400">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="p-6 space-y-5">
+      <div class="flex items-start justify-between">
+        <div>
+          <div class="text-[12px] text-slate-400">Cliente</div>
+          <div class="font-bold text-slate-800">{{ inv.client_name }}</div>
+          <div class="text-[12px] text-slate-500">{{ inv.doc_type }} {{ inv.document }} · {{ inv.zone }} E{{ inv.stratum }}</div>
+        </div>
+        {% include "atoms/status_badge.html" with label=inv.status_label tone=inv.status_tone %}
+      </div>
+
+      <div class="rounded-xl border border-slate-200 overflow-hidden">
+        <div class="grid grid-cols-3 divide-x divide-slate-100 text-center">
+          <div class="p-3"><div class="text-[11px] text-slate-400">Lect. anterior</div><div class="font-bold text-slate-700 num">{{ inv.reading_prev }}</div></div>
+          <div class="p-3"><div class="text-[11px] text-slate-400">Lect. actual</div><div class="font-bold text-slate-700 num">{{ inv.reading_curr }}</div></div>
+          <div class="p-3 bg-blue-50/50"><div class="text-[11px] text-slate-400">Consumo</div><div class="font-bold text-[#1d4e89] num">{{ inv.consumo }} m³</div></div>
+        </div>
+      </div>
+
+      <div>
+        <div class="text-[12px] font-bold text-slate-400 uppercase tracking-wide mb-2">Desglose por tramos</div>
+        <div class="space-y-1.5 text-sm">
+          <div class="flex items-center justify-between py-1.5"><span class="flex items-center gap-2 text-slate-600"><span class="h-2.5 w-2.5 rounded-full bg-sky-500"></span>Cargo fijo mensual</span><span class="font-medium text-slate-700 num">{{ inv.fixed_charge }}</span></div>
+          <div class="flex items-center justify-between py-1.5"><span class="flex items-center gap-2 text-slate-600"><span class="h-2.5 w-2.5 rounded-full bg-sky-500"></span>Básico <span class="text-slate-400 num">({{ inv.m_basic }} m³ × {{ inv.price_basic }})</span></span><span class="font-medium text-slate-700 num">{{ inv.cost_basic }}</span></div>
+          <div class="flex items-center justify-between py-1.5"><span class="flex items-center gap-2 text-slate-600"><span class="h-2.5 w-2.5 rounded-full bg-indigo-500"></span>Complementario <span class="text-slate-400 num">({{ inv.m_comp }} m³ × {{ inv.price_comp }})</span></span><span class="font-medium text-slate-700 num">{{ inv.cost_comp }}</span></div>
+          <div class="flex items-center justify-between py-1.5"><span class="flex items-center gap-2 text-slate-600"><span class="h-2.5 w-2.5 rounded-full bg-rose-500"></span>Suntuario <span class="text-slate-400 num">({{ inv.m_sunt }} m³ × {{ inv.price_sunt }})</span></span><span class="font-medium text-slate-700 num">{{ inv.cost_sunt }}</span></div>
+          <div class="flex items-center justify-between py-2 border-t border-slate-100 mt-1"><span class="text-slate-500 font-semibold">Subtotal</span><span class="font-semibold text-slate-800 num">{{ inv.subtotal }}</span></div>
+          {% if inv.subsidy %}
+          <div class="flex items-center justify-between py-1.5"><span class="text-teal-600 font-medium">Descuento subsidio (−70%)</span><span class="font-medium text-teal-600 num">− {{ inv.discount }}</span></div>
+          <div class="flex items-center justify-between py-1.5"><span class="text-slate-500">Subtotal con descuento</span><span class="font-medium text-slate-700 num">{{ inv.subtotal_discounted }}</span></div>
+          {% endif %}
+          <div class="flex items-center justify-between py-1.5"><span class="text-slate-600">Deuda anterior</span><span class="font-medium text-slate-700 num">{{ inv.previous_debt }}</span></div>
+        </div>
+      </div>
+
+      <div class="rounded-xl bg-[#0f2a47] text-white px-5 py-4 flex items-center justify-between">
+        <div><div class="text-[12px] text-white/60">Total a pagar</div><div class="text-[11px] text-white/50">Vence {{ inv.due_date }}</div></div>
+        <div class="text-2xl font-extrabold num">{{ inv.total }}</div>
+      </div>
+
+      {% if inv.paid and not inv.is_paid %}
+      <div class="text-[12px] text-slate-500 flex items-center justify-between border-t border-slate-100 pt-3">
+        <span>Pagado a la fecha: <b class="text-slate-700 num">{{ inv.paid }}</b></span>
+        <span>Saldo pendiente: <b class="text-rose-600 num">{{ inv.balance }}</b></span>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>

@@ -1,0 +1,19 @@
+{# ATOM: select_field
+   Purpose: dropdown. Presentation only.
+   Params:
+     name     (str)
+     options  (iterable) -> list of (value, label) tuples OR list of strings
+     selected (any)      -> current value (optional)
+   Usage:
+     {% include "atoms/select_field.html" with name="zone" options=zone_options selected=client.zona %}
+#}
+<select name="{{ name }}"
+  class="w-full h-10 px-3 rounded-lg border border-slate-300 text-sm bg-white outline-none focus:border-[#1d4e89]">
+  {% for opt in options %}
+    {% if opt.0 is not None and opt.1 is not None %}
+      <option value="{{ opt.0 }}" {% if opt.0|stringformat:'s' == selected|stringformat:'s' %}selected{% endif %}>{{ opt.1 }}</option>
+    {% else %}
+      <option value="{{ opt }}" {% if opt|stringformat:'s' == selected|stringformat:'s' %}selected{% endif %}>{{ opt }}</option>
+    {% endif %}
+  {% endfor %}
+</select>

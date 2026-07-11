@@ -1,0 +1,19 @@
+{# ATOM: status_badge
+   Purpose: colored pill for any state (invoice/client/meter/payment/period).
+   Params:
+     label (str)  -> visible text
+     tone  (str)  -> one of: success | warning | danger | info | neutral | teal | lime | sky
+   Usage:
+     {% include "atoms/status_badge.html" with label="Paid" tone="success" %}
+#}
+{% spaceless %}
+<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold ring-1
+{% if tone == "success" %} bg-emerald-50 text-emerald-700 ring-emerald-600/20
+{% elif tone == "warning" %} bg-amber-50 text-amber-700 ring-amber-600/20
+{% elif tone == "danger" %} bg-rose-50 text-rose-700 ring-rose-600/20
+{% elif tone == "info" %} bg-blue-50 text-blue-700 ring-blue-600/20
+{% elif tone == "teal" %} bg-teal-50 text-teal-700 ring-teal-600/20
+{% elif tone == "lime" %} bg-lime-50 text-lime-700 ring-lime-600/20
+{% elif tone == "sky" %} bg-sky-50 text-sky-700 ring-sky-600/20
+{% else %} bg-slate-100 text-slate-500 ring-slate-400/20{% endif %}">{{ label }}</span>
+{% endspaceless %}

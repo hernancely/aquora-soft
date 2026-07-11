@@ -1,0 +1,41 @@
+{% load billing_extras %}{% comment %} ORGANISM: periods_table
+   Params: rows (list of {obj, clientes, total}), hay_abierto (bool), oob (bool, optional)
+{% endcomment %}
+<div id="periods-table" {% if oob %}hx-swap-oob="true"{% endif %} class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+  <input type="hidden" name="orden" value="{{ orden }}"/>
+  <table class="w-full text-sm">
+    <thead>
+      <tr class="text-left bg-slate-50/60">
+        {% include "molecules/sortable_th.html" with label="Periodo" field="nombre" orden=orden url=list_url target="#periods-table" %}
+        {% include "molecules/sortable_th.html" with label="Fecha inicio" field="inicio" orden=orden url=list_url target="#periods-table" %}
+        {% include "molecules/sortable_th.html" with label="Fecha final" field="final" orden=orden url=list_url target="#periods-table" %}
+        {% include "molecules/sortable_th.html" with label="Clientes fact." field="clientes" orden=orden url=list_url target="#periods-table" align="right" %}
+        {% include "molecules/sortable_th.html" with label="Total facturado" field="total" orden=orden url=list_url target="#periods-table" align="right" %}
+        {% include "molecules/sortable_th.html" with label="Estado" field="estado" orden=orden url=list_url target="#periods-table" %}
+        <th class="px-5 py-3 font-semibold text-right text-[12px] text-slate-400 uppercase tracking-wide">Acción</th>
+      </tr>
+    </thead>
+    <tbody class="divide-y divide-slate-100">
+      {% for row in rows %}
+        <tr class="hover:bg-slate-50/60">
+          <td class="px-5 py-3 font-semibold text-slate-700">{{ row.obj.nombre }}</td>
+          <td class="px-5 py-3 text-slate-500 num">{{ row.obj.fecha_inicio|date:"d/m/Y" }}</td>
+          <td class="px-5 py-3 text-slate-500 num">{{ row.obj.fecha_final|date:"d/m/Y" }}</td>
+          <td class="px-5 py-3 text-right text-slate-600 num">{{ row.clientes }}</td>
+          <td class="px-5 py-3 text-right font-semibold text-slate-700 num">{{ row.total|cop }}</td>
+          <td class="px-5 py-3">{% include "atoms/status_badge.html" with label=row.obj.get_estado_display tone=row.obj.estado_tone %}</td>
+          <td class="px-5 py-3 text-right">
+            {% if row.obj.estado == 'ABI' %}
+              <button hx-post="{% url 'period_close' row.obj.id %}" hx-target="#modal" hx-swap="outerHTML" hx-include="[name='orden']" hx-confirm="¿Cerrar el periodo {{ row.obj.nombre }}? Se generarán las facturas de los clientes activos."
+                class="h-8 px-3 rounded-md bg-slate-800 hover:bg-slate-900 text-white text-[12px] font-semibold">Cerrar y facturar</button>
+            {% else %}
+              <span class="text-slate-300">—</span>
+            {% endif %}
+          </td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="7" class="px-5 py-10 text-center text-slate-400 text-sm">Aún no hay periodos.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>

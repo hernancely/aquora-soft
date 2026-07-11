@@ -1,0 +1,35 @@
+{% comment %} MOLECULE: meter_row
+   Purpose: one <tr> in the meters table.
+   Params: m (Medidor) -> expects numero, tipo, cliente, ubicacion, lectura_anterior,
+           lectura_actual, consumo_actual, get_estado_display, estado_tone
+{% endcomment %}
+<tr class="hover:bg-slate-50/60">
+  <td class="px-5 py-3 font-semibold text-slate-700 num">{{ m.numero }}</td>
+  <td class="px-5 py-3 text-slate-500">{{ m.tipo }}</td>
+  <td class="px-5 py-3 text-slate-600">{{ m.cliente.nombre }}</td>
+  <td class="px-5 py-3 text-slate-500">{{ m.ubicacion }}</td>
+  <td class="px-5 py-3 text-right text-slate-500 num">{{ m.lectura_anterior }}</td>
+  <td class="px-5 py-3 text-right text-slate-700 font-medium num">{{ m.lectura_actual }}</td>
+  <td class="px-5 py-3 text-right font-semibold text-[#1d4e89] num">{{ m.consumo_actual }} m³</td>
+  <td class="px-5 py-3">{% include "atoms/status_badge.html" with label=m.get_estado_display tone=m.estado_tone %}</td>
+  <td class="px-5 py-3">
+    <div class="flex items-center justify-end gap-1">
+      <button hx-get="{% url 'meter_reading' m.id %}" hx-target="#modal" hx-include="[name='q'],[name='orden'],[name='page']" title="Registrar lectura" {% if m.estado == 'BAJ' %}disabled{% endif %}
+        class="p-1.5 rounded-md text-slate-400 hover:text-emerald-600 hover:bg-emerald-50 disabled:opacity-30 disabled:pointer-events-none">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19V5M4 19h16" stroke-linecap="round"/><path d="M8 15v-3M12 15V8M16 15v-5" stroke-linecap="round"/></svg>
+      </button>
+      <button hx-get="{% url 'meter_edit' m.id %}" hx-target="#modal" hx-include="[name='q'],[name='orden'],[name='page']" title="Editar / reasignar"
+        class="p-1.5 rounded-md text-slate-400 hover:text-amber-600 hover:bg-amber-50">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+      </button>
+      <button hx-post="{% url 'meter_baja' m.id %}" hx-target="#meters-table" hx-swap="outerHTML" hx-include="[name='q'],[name='orden'],[name='page']" hx-confirm="¿Dar de baja el medidor {{ m.numero }}? Dejará de facturarse en los próximos periodos. Si el cliente tiene un contador nuevo, créelo aparte con 'Nuevo medidor'." title="Dar de baja" {% if m.estado == 'BAJ' %}disabled{% endif %}
+        class="p-1.5 rounded-md text-slate-400 hover:text-slate-700 hover:bg-slate-100 disabled:opacity-30 disabled:pointer-events-none">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M6 6l12 12" stroke-linecap="round"/></svg>
+      </button>
+      <button hx-post="{% url 'meter_delete' m.id %}" hx-target="#meters-table" hx-swap="outerHTML" hx-include="[name='q'],[name='orden'],[name='page']" hx-confirm="¿Eliminar este medidor?" title="Eliminar"
+        class="p-1.5 rounded-md text-slate-400 hover:text-rose-600 hover:bg-rose-50">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </div>
+  </td>
+</tr>

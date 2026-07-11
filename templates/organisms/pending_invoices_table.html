@@ -1,0 +1,54 @@
+{% load billing_extras %}{% comment %} ORGANISM: pending_invoices_table
+   Purpose: invoices with an outstanding balance, with a one-click "Registrar pago".
+   HTMX swap target (id="pending-table"). Params: pending_rows (list of
+   billing.presenters.factura_row dicts), pending_page_obj, pending_paginator,
+   pq (str), pestado (str), oob (bool, optional)
+{% endcomment %}
+<div id="pending-table" {% if oob %}hx-swap-oob="true"{% endif %} class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+  <input type="hidden" name="porden" value="{{ porden }}"/>
+  <div class="overflow-x-auto">
+    <table class="w-full text-sm">
+      <thead>
+        <tr class="text-left bg-slate-50/60">
+          {% include "molecules/sortable_th.html" with label="Factura" field="numero" orden=porden url=pending_list_url target="#pending-table" include="[name='pq'],[name='pestado']" param="porden" %}
+          {% include "molecules/sortable_th.html" with label="Cliente" field="cliente" orden=porden url=pending_list_url target="#pending-table" include="[name='pq'],[name='pestado']" param="porden" %}
+          {% include "molecules/sortable_th.html" with label="Periodo" field="periodo" orden=porden url=pending_list_url target="#pending-table" include="[name='pq'],[name='pestado']" param="porden" %}
+          {% include "molecules/sortable_th.html" with label="Total" field="total" orden=porden url=pending_list_url target="#pending-table" include="[name='pq'],[name='pestado']" param="porden" align="right" %}
+          {% include "molecules/sortable_th.html" with label="Saldo" field="saldo" orden=porden url=pending_list_url target="#pending-table" include="[name='pq'],[name='pestado']" param="porden" align="right" %}
+          {% include "molecules/sortable_th.html" with label="Vence" field="vence" orden=porden url=pending_list_url target="#pending-table" include="[name='pq'],[name='pestado']" param="porden" %}
+          {% include "molecules/sortable_th.html" with label="Estado" field="estado" orden=porden url=pending_list_url target="#pending-table" include="[name='pq'],[name='pestado']" param="porden" %}
+          <th class="px-5 py-3 font-semibold text-right text-[12px] text-slate-400 uppercase tracking-wide">Acción</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-slate-100">
+        {% for r in pending_rows %}
+          <tr class="hover:bg-slate-50/60">
+            <td class="px-5 py-3 font-semibold text-slate-700 num">{{ r.numero }}</td>
+            <td class="px-5 py-3 text-slate-600">{{ r.obj.cliente.nombre }}</td>
+            <td class="px-5 py-3 text-slate-500">{{ r.periodo }}</td>
+            <td class="px-5 py-3 text-right text-slate-600 num">{{ r.total }}</td>
+            <td class="px-5 py-3 text-right font-semibold text-rose-600 num">{{ r.saldo }}</td>
+            <td class="px-5 py-3 text-slate-500 num">{{ r.vence }}</td>
+            <td class="px-5 py-3">{% include "atoms/status_badge.html" with label=r.estado_label tone=r.estado_tone %}</td>
+            <td class="px-5 py-3 text-right">
+              <button hx-get="{% url 'payment_new' %}?factura={{ r.obj.id }}" hx-target="#modal" hx-include="[name='q'],[name='estado'],[name='orden'],[name='pq'],[name='pestado'],[name='porden']"
+                class="h-8 px-3 rounded-md bg-[#1d4e89] hover:bg-[#12395c] text-white text-[12px] font-semibold">Registrar pago</button>
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="8" class="px-5 py-10 text-center text-slate-400 text-sm">No hay facturas pendientes de pago.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="px-5 py-3 border-t border-slate-100 flex items-center justify-between gap-3 flex-wrap text-[12px] text-slate-400">
+    <span>{{ pending_page_obj.start_index }}–{{ pending_page_obj.end_index }} de {{ pending_paginator.count }} facturas pendientes</span>
+    <div class="flex items-center gap-1">
+      <button {% if pending_page_obj.has_previous %}hx-get="{% url 'payment_pending_list' %}?ppage={{ pending_page_obj.previous_page_number }}" hx-target="#pending-table" hx-swap="outerHTML" hx-include="[name='pq'],[name='pestado'],[name='porden']"{% else %}disabled{% endif %}
+        class="h-8 px-3 rounded-md border text-[12px] font-semibold {% if pending_page_obj.has_previous %}border-slate-300 text-slate-600 hover:border-[#1d4e89] hover:text-[#1d4e89]{% else %}border-slate-200 text-slate-300 cursor-not-allowed{% endif %}">Anterior</button>
+      <span class="text-slate-500 px-2 num">{{ pending_page_obj.number }} / {{ pending_paginator.num_pages }}</span>
+      <button {% if pending_page_obj.has_next %}hx-get="{% url 'payment_pending_list' %}?ppage={{ pending_page_obj.next_page_number }}" hx-target="#pending-table" hx-swap="outerHTML" hx-include="[name='pq'],[name='pestado'],[name='porden']"{% else %}disabled{% endif %}
+        class="h-8 px-3 rounded-md border text-[12px] font-semibold {% if pending_page_obj.has_next %}border-slate-300 text-slate-600 hover:border-[#1d4e89] hover:text-[#1d4e89]{% else %}border-slate-200 text-slate-300 cursor-not-allowed{% endif %}">Siguiente</button>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,49 @@
+{% comment %} MOLECULE: client_row
+   Purpose: one <tr> in the clients table. Composes status_badge atoms.
+   Params:
+     c (Cliente) -> expects: id, nombre, telefono, documento, direccion,
+                    get_zona_display, estrato, subsidio, activo,
+                    overdue_count (annotate in the queryset), zona_tone
+   Usage:  {% include "molecules/client_row.html" with c=client %}
+{% endcomment %}
+<tr class="hover:bg-slate-50/60">
+  <td class="px-5 py-3">
+    <div class="flex items-center gap-2">
+      <span class="font-semibold text-slate-700">{{ c.nombre }}</span>
+      {% if c.overdue_count %}
+        <span class="inline-flex items-center text-[11px] font-bold text-rose-600 bg-rose-50 px-1.5 py-0.5 rounded num">{{ c.overdue_count }} venc.</span>
+      {% endif %}
+    </div>
+    <div class="text-[12px] text-slate-400">{{ c.telefono }}</div>
+  </td>
+  <td class="px-5 py-3 text-slate-600 num">{{ c.documento }}</td>
+  <td class="px-5 py-3 text-slate-600">{{ c.direccion }}</td>
+  <td class="px-5 py-3">
+    {% include "atoms/status_badge.html" with label=c.get_zona_display tone=c.zona_tone %}
+    <span class="text-slate-500 num">E{{ c.estrato }}</span>
+  </td>
+  <td class="px-5 py-3">
+    {% if c.subsidio %}{% include "atoms/status_badge.html" with label="Sí" tone="teal" %}
+    {% else %}{% include "atoms/status_badge.html" with label="No" tone="neutral" %}{% endif %}
+  </td>
+  <td class="px-5 py-3">
+    {% if c.activo %}{% include "atoms/status_badge.html" with label="Activo" tone="success" %}
+    {% else %}{% include "atoms/status_badge.html" with label="Inactivo" tone="neutral" %}{% endif %}
+  </td>
+  <td class="px-5 py-3">
+    <div class="flex items-center justify-end gap-1">
+      <button hx-get="{% url 'client_detail' c.id %}" hx-target="#drawer" hx-swap="outerHTML" title="Ver ficha"
+        class="p-1.5 rounded-md text-slate-400 hover:text-[#1d4e89] hover:bg-blue-50">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="2.8"/></svg>
+      </button>
+      <button hx-get="{% url 'client_edit' c.id %}" hx-target="#modal" hx-include="[name='q'],[name='estado'],[name='orden'],[name='page']" title="Editar"
+        class="p-1.5 rounded-md text-slate-400 hover:text-amber-600 hover:bg-amber-50">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+      </button>
+      <button hx-post="{% url 'client_delete' c.id %}" hx-target="#clients-table" hx-swap="outerHTML" hx-include="[name='q'],[name='estado'],[name='orden'],[name='page']" hx-confirm="¿Eliminar este cliente?" title="Eliminar"
+        class="p-1.5 rounded-md text-slate-400 hover:text-rose-600 hover:bg-rose-50">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </div>
+  </td>
+</tr>

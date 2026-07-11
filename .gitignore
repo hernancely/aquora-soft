@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+.venv/
+db.sqlite3
+db.sqlite3.bak*
+*.sqlite3
+/static/css/app.css
+/staticfiles/
+/bin/tailwindcss*
+.env
+node_modules/
+*.xlsx
+*.csv
+.claude/settings.local.json

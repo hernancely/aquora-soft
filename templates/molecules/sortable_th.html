@@ -1,0 +1,23 @@
+{% load billing_extras %}{% comment %} MOLECULE: sortable_th
+   Purpose: clickable <th> that toggles ascending/descending sort via HTMX.
+   Params:
+     label   (str)  -> header text
+     field   (str)  -> sort key this column represents (must match a key the view accepts via `param`)
+     orden   (str)  -> current orden value from context, e.g. "nombre" or "-nombre"
+     url     (str)  -> endpoint that returns the table organism
+     target  (str)  -> CSS selector HTMX replaces (e.g. "#clients-table")
+     include (str)  -> hx-include selector for other filters to preserve, e.g. "[name='q'],[name='estado']" (optional)
+     align   (str)  -> "right" for numeric columns (optional, default left)
+     param   (str)  -> query param name to set (optional, default "orden" -- e.g. pending
+                       invoices table uses "porden" since it shares a page with another table)
+   Usage:
+     {% include "molecules/sortable_th.html" with label="Cliente" field="nombre" orden=orden url=list_url target="#clients-table" include="[name='q']" %}
+{% endcomment %}
+<th class="px-5 py-3 font-semibold {% if align == 'right' %}text-right{% endif %}">
+  <button type="button"
+    hx-get="{{ url }}?{{ param|default:'orden' }}={% sort_next orden field %}" hx-target="{{ target }}" hx-swap="outerHTML"
+    {% if include %}hx-include="{{ include }}"{% endif %}
+    class="inline-flex items-center gap-1 uppercase tracking-wide text-[12px] font-semibold text-slate-400 hover:text-slate-700 {% if align == 'right' %}flex-row-reverse{% endif %}">
+    <span>{{ label }}</span><span class="text-slate-300 w-2.5 inline-block">{% sort_arrow orden field %}</span>
+  </button>
+</th>

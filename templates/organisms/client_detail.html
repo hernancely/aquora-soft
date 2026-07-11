@@ -1,0 +1,69 @@
+{% comment %} ORGANISM: client_detail
+   Purpose: client ficha drawer (slide-over) with consumption/payment history.
+   Params: detalle (dict) -> see billing/views/clientes.py:client_detail
+   Usage:  {% include "organisms/client_detail.html" %}
+{% endcomment %}
+{% load billing_extras %}
+<div id="drawer" class="fixed inset-0 z-50 flex justify-end">
+  <div onclick="document.getElementById('drawer').outerHTML='<div id=drawer></div>'" class="absolute inset-0 bg-slate-900/50"></div>
+  <div class="relative bg-slate-50 w-full max-w-xl h-full overflow-y-auto shadow-2xl">
+    <div class="bg-white px-6 py-4 border-b border-slate-200 flex items-center justify-between sticky top-0 z-10">
+      <h3 class="font-bold text-slate-800 text-lg">Ficha del cliente</h3>
+      <button onclick="document.getElementById('drawer').outerHTML='<div id=drawer></div>'" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-400">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <div class="p-6 space-y-5">
+      <div class="bg-white rounded-xl border border-slate-200 p-5">
+        <div class="flex items-start gap-4">
+          <div class="h-14 w-14 rounded-xl bg-[#1d4e89] text-white flex items-center justify-center font-bold text-lg shrink-0">{{ detalle.initials }}</div>
+          <div class="flex-1">
+            <div class="flex items-center gap-2 flex-wrap">
+              <h4 class="font-bold text-slate-800 text-lg">{{ detalle.nombre }}</h4>
+              {% if detalle.activo %}{% include "atoms/status_badge.html" with label="Activo" tone="success" %}
+              {% else %}{% include "atoms/status_badge.html" with label="Inactivo" tone="neutral" %}{% endif %}
+              {% if detalle.subsidio %}{% include "atoms/status_badge.html" with label="Subsidio" tone="teal" %}{% endif %}
+            </div>
+            <div class="text-[13px] text-slate-500 mt-0.5">{{ detalle.doc_tipo }} {{ detalle.doc }}</div>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-4 mt-5 text-sm">
+          <div><div class="text-[12px] text-slate-400">Dirección</div><div class="text-slate-700 font-medium">{{ detalle.direccion }}</div></div>
+          <div><div class="text-[12px] text-slate-400">Teléfono</div><div class="text-slate-700 font-medium num">{{ detalle.tel }}</div></div>
+          <div><div class="text-[12px] text-slate-400">Zona · Estrato</div><div class="text-slate-700 font-medium">{{ detalle.zona }} · E{{ detalle.estrato }}</div></div>
+          <div><div class="text-[12px] text-slate-400">N° contador</div><div class="text-slate-700 font-medium num">{{ detalle.medidor }}</div></div>
+        </div>
+        <div class="grid grid-cols-2 gap-4 mt-4">
+          <div class="rounded-lg bg-rose-50 border border-rose-100 px-4 py-3"><div class="text-[12px] text-rose-500 font-medium">Facturas vencidas</div><div class="text-2xl font-extrabold text-rose-600 num">{{ detalle.vencidas }}</div></div>
+          <div class="rounded-lg bg-slate-50 border border-slate-100 px-4 py-3"><div class="text-[12px] text-slate-400 font-medium">Saldo pendiente</div><div class="text-2xl font-extrabold text-slate-700 num">{{ detalle.deuda|cop }}</div></div>
+        </div>
+      </div>
+      <div class="bg-white rounded-xl border border-slate-200 overflow-hidden">
+        <div class="px-5 py-3 border-b border-slate-100 font-bold text-slate-700 text-[15px]">Historial de consumos y facturas</div>
+        <table class="w-full text-sm">
+          <thead><tr class="text-left text-[12px] text-slate-400 uppercase bg-slate-50/60"><th class="px-5 py-2.5 font-semibold">Periodo</th><th class="px-5 py-2.5 font-semibold text-right">Consumo</th><th class="px-5 py-2.5 font-semibold text-right">Valor</th><th class="px-5 py-2.5 font-semibold">Estado</th></tr></thead>
+          <tbody class="divide-y divide-slate-100">
+            {% for h in detalle.consumos %}
+              <tr><td class="px-5 py-2.5 text-slate-600">{{ h.periodo }}</td><td class="px-5 py-2.5 text-right text-slate-600 num">{{ h.consumo }} m³</td><td class="px-5 py-2.5 text-right font-semibold text-slate-700 num">{{ h.total }}</td><td class="px-5 py-2.5">{% include "atoms/status_badge.html" with label=h.estado_label tone=h.estado_tone %}</td></tr>
+            {% empty %}
+              <tr><td colspan="4" class="px-5 py-6 text-center text-slate-400 text-sm">Sin facturas registradas.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <div class="bg-white rounded-xl border border-slate-200 overflow-hidden">
+        <div class="px-5 py-3 border-b border-slate-100 font-bold text-slate-700 text-[15px]">Historial de pagos</div>
+        <table class="w-full text-sm">
+          <thead><tr class="text-left text-[12px] text-slate-400 uppercase bg-slate-50/60"><th class="px-5 py-2.5 font-semibold">Recibo</th><th class="px-5 py-2.5 font-semibold">Fecha</th><th class="px-5 py-2.5 font-semibold">Tipo</th><th class="px-5 py-2.5 font-semibold text-right">Valor</th></tr></thead>
+          <tbody class="divide-y divide-slate-100">
+            {% for p in detalle.pagos %}
+              <tr><td class="px-5 py-2.5 text-slate-600 num">{{ p.recibo }}</td><td class="px-5 py-2.5 text-slate-500 num">{{ p.fecha|date:"d/m/Y" }}</td><td class="px-5 py-2.5 text-slate-500">{{ p.get_tipo_display }}</td><td class="px-5 py-2.5 text-right font-semibold text-slate-700 num">{{ p.valor|cop }}</td></tr>
+            {% empty %}
+              <tr><td colspan="4" class="px-5 py-6 text-center text-slate-400 text-sm">Sin pagos registrados.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
